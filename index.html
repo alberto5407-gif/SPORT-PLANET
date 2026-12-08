@@ -1,0 +1,3134 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SPORT PLANET DELICIAS — POS Táctil & Control de Billar</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700;800&family=Oswald:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Oswald', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            sp: {
+              dark: '#071324',
+              navy: '#0B1D36',
+              card: '#11284B',
+              border: '#1E3F73',
+              gold: '#FBB03B',
+              amber: '#F59E0B',
+              red: '#D71920',
+              felt: '#108A54',
+              feltDark: '#0A5E38'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0B1D36; }
+    ::-webkit-scrollbar-thumb { background: #264B82; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #FBB03B; }
+
+    .sr-btn {
+      transition: transform 0.08s ease, filter 0.12s ease;
+      user-select: none;
+      flex-shrink: 0;
+    }
+    .sr-btn:active {
+      transform: scale(0.96);
+      filter: brightness(0.92);
+    }
+
+    .brunswick-felt {
+      background: radial-gradient(ellipse at center, #159c5f 0%, #0d7344 75%, #095230 100%);
+      box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.55);
+    }
+
+    #view-pos {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: clip;
+    }
+
+    @media print {
+      body * { visibility: hidden !important; }
+      #checkout-modal,
+      #checkout-modal > div,
+      #checkout-modal > div > div:last-child,
+      #print-ticket-area,
+      #print-ticket-area * {
+        visibility: visible !important;
+      }
+      #print-ticket-area {
+        position: fixed !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 80mm !important;
+        max-width: 80mm !important;
+        background: #FFFFFF !important;
+        color: #000000 !important;
+        padding: 8px !important;
+        margin: 0 !important;
+        box-shadow: none !important;
+        border: none !important;
+        z-index: 99999 !important;
+      }
+    }
+
+    .mobile-pos-mode .kpi-grid-mobile { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+    .mobile-pos-mode .brunswick-grid-mobile { grid-template-columns: repeat(1, minmax(0, 1fr)) !important; gap: 0.65rem !important; }
+    .mobile-pos-mode .brunswick-card-felt { min-height: 124px !important; padding: 0.65rem !important; gap: 0.45rem !important; }
+    .mobile-pos-mode .brunswick-timer-txt { font-size: 1rem !important; }
+    .mobile-pos-mode .pos-main-grid { grid-template-columns: repeat(1, minmax(0, 1fr)) !important; height: auto !important; overflow: visible !important; }
+    .mobile-pos-mode .pos-products-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  </style>
+</head>
+<body class="bg-sp-dark text-slate-100 font-sans antialiased min-h-screen flex flex-col select-none">
+
+  <!-- ===================================================================== -->
+  <!-- 1. BARRA SUPERIOR ESTILO MENÚ DE ESCRITORIO + NAVEGACIÓN PRINCIPAL    -->
+  <!-- ===================================================================== -->
+  <header class="bg-sp-navy border-b-2 border-sp-gold sticky top-0 z-30 shadow-xl">
+    <div class="bg-[#06101F] px-3 py-1 border-b border-slate-800 flex flex-wrap items-center justify-between text-[11px] text-slate-300 gap-2">
+      <div class="flex flex-wrap items-center gap-2 sm:gap-3 min-w-0">
+        <span class="font-bold text-sp-gold whitespace-nowrap">SPORT PLANET POS v3.0</span>
+        <span class="text-slate-600">|</span>
+        <button type="button" data-role-feature="tables" onclick="switchMainView('tables')" class="hover:text-sp-gold transition whitespace-nowrap">Áreas y Mesas</button>
+        <button type="button" data-role-feature="pos" onclick="switchMainView('pos')" class="hover:text-sp-gold transition whitespace-nowrap">Comandero Táctil</button>
+        <button type="button" data-role-feature="inventario" onclick="switchMainView('inventory')" class="hover:text-sp-gold transition whitespace-nowrap">Almacén e Insumos</button>
+        <button type="button" data-role-feature="compras" onclick="switchMainView('purchases')" class="hover:text-sp-gold transition whitespace-nowrap">Compras Proveedores</button>
+        <button type="button" data-role-feature="reportes" onclick="switchMainView('reports')" class="hover:text-sp-gold transition whitespace-nowrap">Corte de Caja Z</button>
+        <button type="button" data-role-feature="config" onclick="openConfigModal()" class="hover:text-sp-gold transition whitespace-nowrap">Tarifas e Impresoras</button>
+        <button type="button" data-role-feature="usuarios" onclick="openUsersModal()" class="hover:text-sp-gold transition whitespace-nowrap">Usuarios y Claves</button>
+        <span id="active-user-badge" class="px-2 py-0.5 rounded bg-sp-card text-sp-gold font-bold text-[10px] truncate max-w-[180px]">Usuario: —</span>
+        <button type="button" data-keep-visible="true" onclick="openLoginModal()" class="px-2 py-0.5 rounded bg-sp-gold text-sp-dark font-extrabold text-[10px] hover:bg-amber-400 transition whitespace-nowrap">
+          Cambiar Usuario
+        </button>
+      </div>
+      <div class="flex items-center gap-3 shrink-0">
+        <span id="sync-status-badge" class="px-2 py-0.5 rounded bg-slate-800 text-amber-300 font-bold text-[10px] whitespace-nowrap">● Sync Local</span>
+        <span class="hidden xl:inline text-slate-400 whitespace-nowrap">Blvd. Gómez Morin 406 Ote., Delicias, Chih. • Tel: 639 123 5256</span>
+        <span id="live-clock" class="font-mono font-bold text-sp-gold whitespace-nowrap">--:--:--</span>
+      </div>
+    </div>
+
+    <div class="px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <svg class="w-10 h-10 shrink-0 drop-shadow" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="60" cy="60" r="56" fill="#FFFFFF" />
+          <circle cx="60" cy="60" r="51" fill="#0B2D5C" />
+          <path d="M 12 72 C 8 56, 32 42, 60 38 C 88 34, 112 42, 108 56" fill="none" stroke="#FBB03B" stroke-width="7" stroke-linecap="round"/>
+          <circle cx="60" cy="60" r="28" fill="#D71920" stroke="#FFFFFF" stroke-width="2"/>
+          <circle cx="69" cy="52" r="10.5" fill="#FFFFFF" />
+          <text x="69" y="56.5" text-anchor="middle" font-family="Oswald, sans-serif" font-weight="700" font-size="14" fill="#071324">3</text>
+          <path d="M 108 56 C 113 70, 90 83, 62 87 C 34 91, 14 84, 12 72" fill="none" stroke="#FBB03B" stroke-width="6.5" stroke-linecap="round"/>
+        </svg>
+        <div class="min-w-0">
+          <h1 class="font-display font-bold text-lg sm:text-xl tracking-wide text-white leading-none truncate">
+            SPORT PLANET <span class="text-sp-gold">DELICIAS</span>
+          </h1>
+          <p class="text-[10px] font-bold text-amber-300 tracking-wider uppercase mt-0.5 truncate">
+            Billar Brunswick • Pantallas Gigantes • Snacks & Drinks
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1 bg-sp-dark p-1 rounded-xl border border-sp-border">
+        <button type="button" data-role-feature="tables" onclick="switchMainView('tables')" id="nav-tables" class="main-nav-btn sr-btn px-3 py-1.5 rounded-lg text-xs font-extrabold flex items-center gap-1.5 bg-sp-gold text-sp-dark shadow">
+          <i class="fa-solid fa-table-cells-large"></i>
+          <span>Mapa Mesas & Billar</span>
+        </button>
+        <button type="button" data-role-feature="pos" onclick="switchMainView('pos')" id="nav-pos" class="main-nav-btn sr-btn px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 text-slate-200 hover:bg-sp-card">
+          <i class="fa-solid fa-cash-register"></i>
+          <span>Comandero / POS</span>
+        </button>
+        <button type="button" data-role-feature="inventario" onclick="switchMainView('inventory')" id="nav-inventory" class="main-nav-btn sr-btn px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 text-slate-200 hover:bg-sp-card">
+          <i class="fa-solid fa-boxes-stacked"></i>
+          <span>Inventario</span>
+          <span id="badge-low-stock" class="hidden px-1.5 py-0.2 rounded-full bg-sp-red text-white text-[10px]">0</span>
+        </button>
+        <button type="button" data-role-feature="compras" onclick="switchMainView('purchases')" id="nav-purchases" class="main-nav-btn sr-btn px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 text-slate-200 hover:bg-sp-card">
+          <i class="fa-solid fa-truck-ramp-box"></i>
+          <span>Compras</span>
+        </button>
+        <button type="button" data-role-feature="reportes" onclick="switchMainView('reports')" id="nav-reports" class="main-nav-btn sr-btn px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 text-slate-200 hover:bg-sp-card">
+          <i class="fa-solid fa-file-invoice-dollar"></i>
+          <span>Corte Z</span>
+        </button>
+      </div>
+
+      <div class="flex items-center gap-1.5 bg-sp-dark p-1 rounded-xl border border-sp-border">
+        <button type="button" data-keep-visible="true" onclick="openLoginModal()" class="sr-btn px-2.5 py-1.5 rounded-lg text-xs font-extrabold bg-sp-gold text-sp-dark flex items-center gap-1.5">
+          <i class="fa-solid fa-user-check"></i>
+          <span>Cambiar Usuario</span>
+        </button>
+        <button type="button" id="btn-device-pc" onclick="setDeviceMode('pc')" class="sr-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-blue-600 text-white flex items-center gap-1.5">
+          <i class="fa-solid fa-desktop"></i>
+          <span class="hidden sm:inline">Caja Fija (PC)</span>
+        </button>
+        <button type="button" id="btn-device-mobile" onclick="setDeviceMode('mobile')" class="sr-btn px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white flex items-center gap-1.5">
+          <i class="fa-solid fa-mobile-screen-button"></i>
+          <span class="hidden sm:inline">Comandero Móvil</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- CONTENEDOR PRINCIPAL ADAPTABLE (PC / MÓVIL)                           -->
+  <!-- ===================================================================== -->
+  <main id="app-shell" class="flex-1 flex flex-col transition-all duration-300 min-w-0">
+
+    <!-- =================================================================== -->
+    <!-- VISTA 1: MAPA VISUAL DE MESAS DE BILLAR BRUNSWICK, PANTALLAS Y BARRA -->
+    <!-- =================================================================== -->
+    <section id="view-tables" class="flex-1 p-3 sm:p-5 max-w-[1650px] w-full mx-auto space-y-5 min-w-0">
+
+      <div class="kpi-grid-mobile grid grid-cols-2 lg:grid-cols-5 gap-3">
+        <div class="min-w-0 bg-sp-navy border border-sp-border rounded-xl p-3 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <span class="text-[11px] font-bold uppercase text-slate-400 block truncate">Mesas Billar Activas</span>
+            <span id="kpi-billiard-active" class="font-display text-2xl font-bold text-sp-gold">0 / 8</span>
+          </div>
+          <div class="w-10 h-10 shrink-0 rounded-full bg-sp-felt/25 border border-sp-felt flex items-center justify-center text-emerald-400 text-lg">🎱</div>
+        </div>
+
+        <div class="min-w-0 bg-sp-navy border border-sp-border rounded-xl p-3 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <span class="text-[11px] font-bold uppercase text-slate-400 block truncate">Cuentas Abiertas</span>
+            <span id="kpi-open-accounts" class="font-display text-2xl font-bold text-white">0</span>
+          </div>
+          <div class="w-10 h-10 shrink-0 rounded-full bg-blue-500/20 border border-blue-500/40 flex items-center justify-center text-blue-300 text-lg">🧾</div>
+        </div>
+
+        <div class="min-w-0 bg-sp-navy border border-sp-border rounded-xl p-3 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <span class="text-[11px] font-bold uppercase text-slate-400 block truncate">Consumo en Curso</span>
+            <span id="kpi-running-revenue" class="font-display text-xl sm:text-2xl font-bold text-emerald-400 block truncate">$0.00</span>
+          </div>
+          <div class="w-10 h-10 shrink-0 rounded-full bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-300 text-lg">💵</div>
+        </div>
+
+        <div class="min-w-0 bg-sp-navy border border-sp-border rounded-xl p-3 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <span class="text-[11px] font-bold uppercase text-slate-400 block truncate">Cobrado en Turno</span>
+            <span id="kpi-closed-sales" class="font-display text-xl sm:text-2xl font-bold text-sp-gold block truncate">$0.00</span>
+          </div>
+          <div class="w-10 h-10 shrink-0 rounded-full bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-300 text-lg">🏆</div>
+        </div>
+
+        <div class="col-span-2 lg:col-span-1 min-w-0 bg-sp-card border border-sp-gold/40 rounded-xl p-3 flex flex-col justify-center">
+          <div class="flex items-center justify-between gap-2 text-[11px] font-bold text-sp-gold mb-1">
+            <span class="truncate">TARIFA BILLAR / HORA</span>
+            <button type="button" onclick="openConfigModal()" class="shrink-0 underline hover:text-white">Ajustar</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="font-mono font-extrabold text-lg text-white" id="map-rate-display">$120/h</span>
+            <span class="text-[10px] px-2 py-0.5 rounded bg-sp-dark text-slate-300 border border-sp-border" id="map-mode-display">Por minuto</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-sp-navy/90 border-2 border-sp-border rounded-2xl p-4 shadow-xl min-w-0">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-7 h-7 shrink-0 rounded-full bg-sp-red border-2 border-white flex items-center justify-center font-display font-bold text-sm text-white">3</span>
+            <h2 class="font-display text-xl font-bold uppercase tracking-wide text-sp-gold">
+              Zona Billar — Mesas Profesionales Brunswick (B1 - B8)
+            </h2>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 text-xs font-bold">
+            <span class="flex items-center gap-1.5 text-emerald-300"><span class="w-3 h-3 rounded-sm bg-sp-felt border border-sp-gold"></span> Disponible</span>
+            <span class="flex items-center gap-1.5 text-sp-gold"><span class="w-3 h-3 rounded-sm bg-amber-500 animate-pulse"></span> Tiempo Corriendo</span>
+            <span class="flex items-center gap-1.5 text-rose-400"><span class="w-3 h-3 rounded-sm bg-sp-red"></span> Pausada / Por Cobrar</span>
+          </div>
+        </div>
+
+        <div id="brunswick-tables-grid" class="brunswick-grid-mobile grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+
+     <div class="grid grid-cols-1 xl:grid-cols-12 gap-4 min-w-0">
+  <div class="xl:col-span-7 bg-sp-navy/90 border border-sp-border rounded-2xl p-4 min-w-0">
+    <h3 class="font-display text-lg font-bold uppercase tracking-wide text-white mb-3 flex items-center gap-2">
+      <i class="fa-solid fa-tv text-sp-gold shrink-0"></i>
+      <span>Zona Pantallas Gigantes (Mesas S1 - S10)</span>
+    </h3>
+    <div id="salon-tables-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+  </div>
+
+  <div class="xl:col-span-5 bg-sp-navy/90 border border-sp-border rounded-2xl p-4 min-w-0">
+    <h3 class="font-display text-lg font-bold uppercase tracking-wide text-white mb-3 flex items-center gap-2">
+      <i class="fa-solid fa-beer-mug-empty text-sp-gold shrink-0"></i>
+      <span>Barra Principal (BAR1 - BAR6)</span>
+    </h3>
+    <div id="barra-tables-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+  </div>
+</div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VISTA 2: COMANDERO TÁCTIL SIN ENCIMADOS (PC Y MÓVIL)                -->
+    <!-- =================================================================== -->
+    <section id="view-pos" class="pos-main-grid hidden flex-1 grid grid-cols-1 lg:grid-cols-12 bg-[#F59E0B] text-slate-900 min-w-0">
+
+      <!-- COLUMNA IZQUIERDA: ENCABEZADO MESA + BOTONES + TICKET + TOTALES -->
+      <div class="lg:col-span-5 bg-[#F59E0B] border-b-2 lg:border-b-0 lg:border-r-2 border-slate-500 flex flex-col p-2 gap-2 min-w-0 overflow-hidden">
+        <!-- Encabezado de Mesa -->
+        <div class="bg-gradient-to-r from-[#0B1D36] to-[#153666] text-white px-2.5 py-2 rounded-lg flex flex-wrap items-center justify-between gap-2 shadow shrink-0 min-w-0">
+          <div class="flex items-center gap-2 min-w-0 flex-1">
+            <button type="button" onclick="switchMainView('tables')" class="sr-btn shrink-0 bg-sp-gold text-sp-dark px-2.5 py-1 rounded font-extrabold text-[11px] flex items-center gap-1">
+              <i class="fa-solid fa-arrow-left"></i> Mesas
+            </button>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span id="pos-table-title" class="font-display font-bold text-base uppercase text-sp-gold leading-none truncate">Billar 1</span>
+                <span id="pos-table-badge" class="shrink-0 text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-600 text-white uppercase">Activa</span>
+              </div>
+              <span class="text-[10px] text-slate-300 block truncate">Mesero: Turno General • Pers: <strong id="pos-guests-count">2</strong></span>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+            <button type="button" data-keep-visible="true" onclick="openLoginModal()" class="sr-btn bg-sp-gold text-sp-dark px-2 py-1 rounded font-extrabold text-[10px] flex items-center gap-1 whitespace-nowrap">
+              <i class="fa-solid fa-user-check"></i>
+              <span>Cambiar Usuario</span>
+            </button>
+            <button type="button" onclick="openOrderPopupModal()" class="sr-btn bg-sky-600 hover:bg-sky-500 text-white px-2 py-1 rounded font-extrabold text-[10px] flex items-center gap-1 whitespace-nowrap">
+              <i class="fa-solid fa-up-right-from-square"></i>
+              <span>Pedido</span>
+            </button>
+            <div id="pos-billiard-mini-bar" class="hidden flex items-center gap-1 bg-black/40 px-2 py-1 rounded-lg border border-sp-gold/40 shrink-0">
+              <span id="pos-billiard-clock" class="font-mono font-extrabold text-xs text-sp-gold whitespace-nowrap">00:00:00</span>
+              <button type="button" id="pos-billiard-toggle-btn" onclick="toggleSelectedBilliard()" class="sr-btn px-1.5 py-0.5 rounded text-[11px] font-extrabold bg-emerald-600 text-white">▶</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Botones de Acción Limpios -->
+        <div class="grid grid-cols-5 gap-1.5 shrink-0">
+          <button type="button" onclick="sendOrderToStations()" class="sr-btn bg-[#FDE68A] hover:bg-amber-200 border border-amber-700/50 rounded-md p-1.5 flex flex-col items-center justify-center text-center shadow-sm min-w-0 min-h-[44px]">
+            <i class="fa-solid fa-paper-plane text-blue-700 text-xs"></i>
+            <span class="text-[9px] font-extrabold uppercase text-slate-900 leading-tight mt-0.5 truncate w-full">Comanda</span>
+          </button>
+
+          <button type="button" onclick="changeGuestsCount()" class="sr-btn bg-[#FDE68A] hover:bg-amber-200 border border-amber-700/50 rounded-md p-1.5 flex flex-col items-center justify-center text-center shadow-sm min-w-0 min-h-[44px]">
+            <i class="fa-solid fa-users text-indigo-700 text-xs"></i>
+            <span class="text-[9px] font-extrabold uppercase text-slate-900 leading-tight mt-0.5 truncate w-full">Pers (<span id="btn-guests-lbl">2</span>)</span>
+          </button>
+
+          <button type="button" onclick="openCheckoutModal()" class="sr-btn bg-[#22C55E] hover:bg-emerald-500 border border-emerald-800 rounded-md p-1.5 flex flex-col items-center justify-center text-center shadow min-w-0 min-h-[44px]">
+            <i class="fa-solid fa-money-bill-wave text-white text-xs"></i>
+            <span class="text-[9px] font-extrabold uppercase text-white leading-tight mt-0.5 truncate w-full">Cobrar</span>
+          </button>
+
+          <button type="button" data-role-feature="descuento" onclick="toggleDiscountPrompt()" class="sr-btn bg-[#EF4444] hover:bg-red-500 border border-red-800 rounded-md p-1.5 flex flex-col items-center justify-center text-center shadow min-w-0 min-h-[44px]">
+            <i class="fa-solid fa-percent text-white text-xs"></i>
+            <span class="text-[9px] font-extrabold uppercase text-white leading-tight mt-0.5 truncate w-full">Desc.</span>
+          </button>
+
+          <button type="button" onclick="switchMainView('tables')" class="sr-btn bg-[#0B1D36] hover:bg-slate-800 border border-slate-700 rounded-md p-1.5 flex flex-col items-center justify-center text-center shadow-sm min-w-0 min-h-[44px]">
+            <i class="fa-solid fa-right-left text-sp-gold text-xs"></i>
+            <span class="text-[9px] font-extrabold uppercase text-white leading-tight mt-0.5 truncate w-full">Cambiar</span>
+          </button>
+
+          <button type="button" onclick="adjustSelectedRowQty(-1)" class="sr-btn bg-[#FDE68A] hover:bg-amber-200 border border-amber-700/50 rounded-md p-1.5 flex items-center justify-center shadow-sm min-w-0 min-h-[38px]">
+            <span class="w-6 h-6 rounded-full bg-red-600 text-white font-extrabold text-sm flex items-center justify-center">-</span>
+          </button>
+
+          <button type="button" onclick="adjustSelectedRowQty(1)" class="sr-btn bg-[#FDE68A] hover:bg-amber-200 border border-amber-700/50 rounded-md p-1.5 flex items-center justify-center shadow-sm min-w-0 min-h-[38px]">
+            <span class="w-6 h-6 rounded-full bg-emerald-600 text-white font-extrabold text-sm flex items-center justify-center">+</span>
+          </button>
+
+          <div class="bg-white border border-slate-400 rounded-md px-1 py-1 flex flex-col items-center justify-center shadow-inner min-w-0 min-h-[38px]">
+            <span class="text-[8px] font-bold text-slate-500 uppercase leading-none">Cant.</span>
+            <span id="pos-multiplier-display" class="font-mono font-extrabold text-xs text-slate-900 leading-tight truncate">1.00</span>
+          </div>
+
+          <div class="bg-white border border-slate-400 rounded-md px-1 py-1 flex flex-col items-center justify-center shadow-inner min-w-0 min-h-[38px]">
+            <span class="text-[8px] font-bold text-slate-500 uppercase leading-none">Desc.</span>
+            <span id="sr-disc-pct-lbl" class="font-mono font-extrabold text-xs text-rose-600 leading-tight truncate">0%</span>
+          </div>
+
+          <button type="button" onclick="openNoteModal()" class="sr-btn bg-[#FDE68A] hover:bg-amber-200 border border-amber-700/50 rounded-md p-1.5 flex flex-col items-center justify-center text-center shadow-sm min-w-0 min-h-[38px]">
+            <i class="fa-solid fa-comment-dots text-sky-700 text-xs"></i>
+            <span class="text-[9px] font-extrabold uppercase text-slate-900 leading-tight mt-0.5 truncate w-full">Obs.</span>
+          </button>
+
+          <button type="button" data-role-feature="cancelar" onclick="removeSelectedRow()" class="sr-btn col-span-2 bg-[#FDE68A] hover:bg-amber-200 border border-amber-700/50 rounded-md py-1.5 px-1.5 flex items-center justify-center gap-1 shadow-sm min-w-0 min-h-[36px]">
+            <i class="fa-solid fa-lock text-rose-600 text-xs shrink-0"></i>
+            <span class="text-[9px] font-extrabold uppercase text-slate-900 truncate">Elimina Prod.</span>
+          </button>
+
+          <button type="button" data-role-feature="cancelar" onclick="clearCurrentTableOrders()" class="sr-btn col-span-2 bg-[#FDE68A] hover:bg-amber-200 border border-amber-700/50 rounded-md py-1.5 px-1.5 flex items-center justify-center gap-1 shadow-sm min-w-0 min-h-[36px]">
+            <i class="fa-solid fa-lock text-red-700 text-xs shrink-0"></i>
+            <span class="text-[9px] font-extrabold uppercase text-slate-900 truncate">Eliminar Todo</span>
+          </button>
+
+          <button type="button" onclick="openPreCheckPrint()" class="sr-btn bg-[#FDE68A] hover:bg-amber-200 border border-amber-700/50 rounded-md py-1.5 px-1 flex items-center justify-center gap-1 shadow-sm min-w-0 min-h-[36px]">
+            <i class="fa-solid fa-print text-slate-800 text-xs shrink-0"></i>
+            <span class="text-[9px] font-extrabold uppercase text-slate-900 truncate">Ticket</span>
+          </button>
+        </div>
+
+        <!-- Tabla de Productos en Cuenta -->
+        <div class="flex-1 bg-white border-2 border-slate-500 rounded-md flex flex-col overflow-hidden shadow-inner min-h-[180px] max-h-[340px] lg:max-h-none">
+          <div class="bg-slate-200 border-b border-slate-400 grid grid-cols-12 gap-1 px-2 py-1.5 text-[10px] font-extrabold uppercase text-slate-800 shrink-0">
+            <div class="col-span-2 text-center">CANT.</div>
+            <div class="col-span-5">DESCRIPCIÓN</div>
+            <div class="col-span-2 text-right">P.UNIT</div>
+            <div class="col-span-3 text-right">IMPORTE</div>
+          </div>
+          <div id="sr-ticket-rows" class="flex-1 overflow-y-auto divide-y divide-slate-200 text-xs"></div>
+        </div>
+
+        <!-- Resumen de Totales -->
+        <div class="bg-[#FDE68A] border-2 border-amber-700/50 rounded-lg p-2.5 space-y-1.5 text-xs shadow shrink-0">
+          <div class="flex justify-between items-center gap-2">
+            <span class="font-extrabold text-[11px] text-slate-800">SUBTOTAL:</span>
+            <span id="sr-subtotal" class="bg-white px-2 py-0.5 rounded border border-slate-400 font-mono font-bold text-slate-900 w-24 text-right text-[11px] shrink-0">$0.00</span>
+          </div>
+          <div id="sr-billiard-row" class="flex justify-between items-center gap-2">
+            <span class="font-extrabold text-[11px] text-emerald-900 truncate">RENTA BILLAR (<span id="sr-billiard-time-lbl">00:00:00</span>):</span>
+            <span id="sr-billiard-cost" class="bg-emerald-50 px-2 py-0.5 rounded border border-emerald-500 font-mono font-bold text-emerald-900 w-24 text-right text-[11px] shrink-0">$0.00</span>
+          </div>
+          <div class="flex justify-between items-center gap-2">
+            <span class="font-extrabold text-[11px] text-slate-800">DESCUENTO:</span>
+            <span id="sr-discount-amt" class="bg-white px-2 py-0.5 rounded border border-slate-400 font-mono font-bold text-rose-600 w-24 text-right text-[11px] shrink-0">-$0.00</span>
+          </div>
+          <div class="flex justify-between items-center gap-2 pt-1.5 border-t border-amber-700/40">
+            <span class="font-display font-bold text-base text-slate-950 uppercase">TOTAL:</span>
+            <span id="sr-grand-total" class="bg-white px-2.5 py-0.5 rounded border-2 border-slate-900 font-mono font-extrabold text-base sm:text-lg text-slate-950 w-28 sm:w-32 text-right shrink-0">$0.00</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- COLUMNA DERECHA: CATEGORÍAS + SUBFAMILIAS + PRODUCTOS + MODIFICADORES -->
+      <div class="lg:col-span-7 bg-[#FDBA74] flex flex-col justify-between p-2 gap-2 min-w-0 overflow-hidden">
+        <div class="grid grid-cols-5 gap-1.5 shrink-0">
+          <button type="button" onclick="selectMenuGroup('all')" data-group="all" class="grp-btn sr-btn bg-white border-2 border-sp-navy rounded-md py-1.5 px-1 flex flex-col items-center justify-center shadow min-w-0">
+            <span class="text-base leading-none">🍽️</span>
+            <span class="text-[9px] font-extrabold uppercase text-sp-navy mt-0.5 truncate w-full text-center">TODOS</span>
+          </button>
+          <button type="button" onclick="selectMenuGroup('cervezas')" data-group="cervezas" class="grp-btn sr-btn bg-[#FED7AA] border border-amber-700/40 rounded-md py-1.5 px-1 flex flex-col items-center justify-center min-w-0">
+            <span class="text-base leading-none">🍺</span>
+            <span class="text-[9px] font-extrabold uppercase text-slate-900 mt-0.5 truncate w-full text-center">CERVEZAS</span>
+          </button>
+          <button type="button" onclick="selectMenuGroup('drinks')" data-group="drinks" class="grp-btn sr-btn bg-[#FED7AA] border border-amber-700/40 rounded-md py-1.5 px-1 flex flex-col items-center justify-center min-w-0">
+            <span class="text-base leading-none">🍹</span>
+            <span class="text-[9px] font-extrabold uppercase text-slate-900 mt-0.5 truncate w-full text-center">DRINKS</span>
+          </button>
+          <button type="button" onclick="selectMenuGroup('snacks')" data-group="snacks" class="grp-btn sr-btn bg-[#FED7AA] border border-amber-700/40 rounded-md py-1.5 px-1 flex flex-col items-center justify-center min-w-0">
+            <span class="text-base leading-none">🍗</span>
+            <span class="text-[9px] font-extrabold uppercase text-slate-900 mt-0.5 truncate w-full text-center">SNACKS</span>
+          </button>
+          <button type="button" onclick="selectMenuGroup('promos')" data-group="promos" class="grp-btn sr-btn bg-[#FED7AA] border border-amber-700/40 rounded-md py-1.5 px-1 flex flex-col items-center justify-center min-w-0">
+            <span class="text-base leading-none">🎱</span>
+            <span class="text-[9px] font-extrabold uppercase text-slate-900 mt-0.5 truncate w-full text-center">PROMOS</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-1.5 shrink-0">
+          <button type="button" onclick="selectSubFamily('all')" class="sr-btn bg-sp-navy text-white font-extrabold text-[9px] uppercase py-1.5 px-1.5 rounded-md shadow border border-white/30 truncate min-w-0">VER TODO</button>
+          <button type="button" onclick="selectSubFamily('medias')" class="sr-btn bg-[#2563EB] text-white font-extrabold text-[9px] uppercase py-1.5 px-1.5 rounded-md shadow truncate min-w-0">MEDIAS / BOTELLA</button>
+          <button type="button" onclick="selectSubFamily('cubetas')" class="sr-btn bg-[#059669] text-white font-extrabold text-[9px] uppercase py-1.5 px-1.5 rounded-md shadow truncate min-w-0">CUBETAS & TARROS</button>
+          <button type="button" onclick="selectSubFamily('cocteles')" class="sr-btn bg-[#DB2777] text-white font-extrabold text-[9px] uppercase py-1.5 px-1.5 rounded-md shadow truncate min-w-0">COCTELES / SHOTS</button>
+          <button type="button" onclick="selectSubFamily('alitas')" class="sr-btn bg-[#D97706] text-white font-extrabold text-[9px] uppercase py-1.5 px-1.5 rounded-md shadow truncate min-w-0">ALITAS & BONELESS</button>
+          <button type="button" onclick="selectSubFamily('botanas')" class="sr-btn bg-[#DC2626] text-white font-extrabold text-[9px] uppercase py-1.5 px-1.5 rounded-md shadow truncate min-w-0">NACHOS & BURGERS</button>
+        </div>
+
+        <div class="flex-1 bg-[#FFF7ED] border-2 border-amber-700/40 rounded-lg p-2 overflow-y-auto min-h-[200px] max-h-[460px]">
+          <div id="sr-products-grid" class="pos-products-grid grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-2"></div>
+        </div>
+
+        <div class="bg-[#FED7AA] border border-amber-700/40 rounded-lg p-2 shrink-0 min-w-0">
+          <div class="text-[9px] font-extrabold uppercase tracking-wider text-amber-950 mb-1.5 flex flex-wrap items-center justify-between gap-1">
+            <span>Modificadores rápidos:</span>
+            <span class="text-blue-900 truncate max-w-full" id="selected-row-indicator">Ningún ítem seleccionado</span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
+            <button type="button" onclick="applyQuickModifier('Bien fría / Escarchado')" class="sr-btn bg-sky-600 hover:bg-sky-500 text-white font-bold text-[9px] py-1.5 px-2 rounded shadow text-center truncate min-w-0">🧊 Bien Fría</button>
+            <button type="button" onclick="applyQuickModifier('Salsa BBQ')" class="sr-btn bg-amber-800 hover:bg-amber-700 text-white font-bold text-[9px] py-1.5 px-2 rounded shadow text-center truncate min-w-0">🍖 Salsa BBQ</button>
+            <button type="button" onclick="applyQuickModifier('Salsa Búfalo Picante')" class="sr-btn bg-red-600 hover:bg-red-500 text-white font-bold text-[9px] py-1.5 px-2 rounded shadow text-center truncate min-w-0">🔥 Búfalo</button>
+            <button type="button" onclick="applyQuickModifier('Aderezo Ranch Aparte')" class="sr-btn bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-[9px] py-1.5 px-2 rounded shadow text-center truncate min-w-0">🥣 Ranch Aparte</button>
+            <button type="button" onclick="applyQuickModifier('Sin Cebolla / Sin Verdura')" class="sr-btn bg-slate-700 hover:bg-slate-600 text-white font-bold text-[9px] py-1.5 px-2 rounded shadow text-center truncate min-w-0">🚫 Sin Cebolla</button>
+            <button type="button" onclick="applyQuickModifier('Limón y Sal')" class="sr-btn bg-lime-700 hover:bg-lime-600 text-white font-bold text-[9px] py-1.5 px-2 rounded shadow text-center truncate min-w-0">🍋 Limón y Sal</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VISTA 3: INVENTARIO, INSUMOS, PRODUCTOS Y RECETAS                  -->
+    <!-- =================================================================== -->
+    <section id="view-inventory" class="hidden flex-1 p-4 sm:p-6 max-w-[1600px] w-full mx-auto space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="font-display text-2xl font-bold uppercase text-sp-gold">Almacén, Insumos y Productos — Sport Planet Delicias</h2>
+          <p class="text-xs text-slate-300">Crea insumos y productos, arma recetas con múltiples ingredientes y descuenta inventario automáticamente al cobrar.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="openNewItemModal()" class="sr-btn px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold flex items-center gap-1.5 shadow">
+            <i class="fa-solid fa-box-open"></i> + Nuevo Insumo
+          </button>
+          <button type="button" onclick="openNewProductModal()" class="sr-btn px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-sp-dark text-xs font-extrabold flex items-center gap-1.5 shadow">
+            <i class="fa-solid fa-burger"></i> + Nuevo Producto
+          </button>
+          <button type="button" onclick="openRecipesModal()" class="sr-btn px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold flex items-center gap-1.5 shadow">
+            <i class="fa-solid fa-utensils"></i> Recetas / Escandallos
+          </button>
+          <button type="button" onclick="openMermaModal()" class="sr-btn px-4 py-2 rounded-xl bg-sp-red hover:bg-red-600 text-white text-xs font-extrabold flex items-center gap-1.5 shadow">
+            <i class="fa-solid fa-triangle-exclamation"></i> Merma / Cortesía
+          </button>
+          <button type="button" onclick="switchMainView('purchases')" class="sr-btn px-4 py-2 rounded-xl bg-sp-gold hover:bg-amber-400 text-sp-dark text-xs font-extrabold flex items-center gap-1.5 shadow">
+            <i class="fa-solid fa-plus"></i> Compra Proveedor
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="bg-sp-navy border border-sp-border rounded-2xl p-4">
+          <span class="text-xs font-bold uppercase text-slate-400 block">Valor Total en Almacén (Costo)</span>
+          <span id="inv-kpi-value" class="font-display text-3xl font-bold text-white mt-1 block">$0.00</span>
+        </div>
+        <div class="bg-sp-navy border border-sp-border rounded-2xl p-4">
+          <span class="text-xs font-bold uppercase text-slate-400 block">Alertas de Stock Mínimo</span>
+          <span id="inv-kpi-low" class="font-display text-3xl font-bold text-sp-red mt-1 block">0 Insumos</span>
+        </div>
+        <div class="bg-sp-navy border border-sp-border rounded-2xl p-4">
+          <span class="text-xs font-bold uppercase text-slate-400 block">Merma / Cortesías del Turno</span>
+          <span id="inv-kpi-merma" class="font-display text-3xl font-bold text-sp-gold mt-1 block">$0.00</span>
+        </div>
+      </div>
+
+      <div class="bg-sp-navy border border-sp-border rounded-2xl overflow-hidden shadow-xl">
+        <div class="p-3.5 bg-sp-card border-b border-sp-border flex flex-wrap items-center justify-between gap-2">
+          <input id="inv-search-input" oninput="renderInventory()" type="text" placeholder="Buscar cerveza, alitas, whisky, refresco..." class="px-3 py-2 rounded-xl bg-sp-dark border border-sp-border text-xs text-white w-full sm:w-72 focus:border-sp-gold focus:outline-none">
+          <select id="inv-cat-select" onchange="renderInventory()" class="px-3 py-2 rounded-xl bg-sp-dark border border-sp-border text-xs text-white focus:border-sp-gold focus:outline-none">
+            <option value="all">Todas las categorías</option>
+            <option value="Cervezas">Cervezas</option>
+            <option value="Licores">Licores y Destilados</option>
+            <option value="Alimentos">Alimentos / Cocina</option>
+            <option value="Insumos">Insumos y Desechables</option>
+          </select>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-[#081529] text-sp-gold uppercase font-bold">
+              <tr>
+                <th class="p-3">SKU</th>
+                <th class="p-3">Insumo</th>
+                <th class="p-3">Categoría</th>
+                <th class="p-3">Stock Actual</th>
+                <th class="p-3">Stock Mínimo</th>
+                <th class="p-3">Costo Promedio</th>
+                <th class="p-3">Valor Total</th>
+                <th class="p-3">Estado</th>
+              </tr>
+            </thead>
+            <tbody id="inventory-tbody" class="divide-y divide-slate-800"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VISTA 4: COMPRAS A PROVEEDORES                                      -->
+    <!-- =================================================================== -->
+    <section id="view-purchases" class="hidden flex-1 p-4 sm:p-6 max-w-[1600px] w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <div class="lg:col-span-5 bg-sp-navy border border-sp-border rounded-2xl p-5 space-y-3.5 h-fit shadow-xl">
+        <h2 class="font-display text-xl font-bold uppercase text-sp-gold">Registrar Compra a Proveedor</h2>
+        <p class="text-xs text-slate-300">Al registrar la entrada, se actualiza el inventario disponible y el costo unitario promedio ponderado.</p>
+
+        <div class="space-y-3 text-xs">
+          <div>
+            <label class="block font-bold text-slate-300 mb-1">Proveedor</label>
+            <select id="pur-supplier-select" class="w-full p-2.5 rounded-xl bg-sp-dark border border-sp-border text-white">
+              <option>Grupo Modelo Delicias</option>
+              <option>Heineken / Cuauhtémoc Moctezuma</option>
+              <option>Distribuidora de Vinos y Licores Chih.</option>
+              <option>Avícola y Carnes Delicias</option>
+              <option>Coca-Cola / Bebidas</option>
+              <option>Abarrotes y Empaques del Centro</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-300 mb-1">Insumo a Ingresar</label>
+            <select id="pur-item-select" class="w-full p-2.5 rounded-xl bg-sp-dark border border-sp-border text-white"></select>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block font-bold text-slate-300 mb-1">Cantidad Comprada</label>
+              <input id="pur-qty-input" type="number" min="1" value="24" class="w-full p-2.5 rounded-xl bg-sp-dark border border-sp-border font-mono font-bold text-white">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-300 mb-1">Costo Unitario ($ MXN)</label>
+              <input id="pur-cost-input" type="number" step="0.5" min="0" value="18.00" class="w-full p-2.5 rounded-xl bg-sp-dark border border-sp-border font-mono font-bold text-white">
+            </div>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-300 mb-1">Forma de Pago</label>
+            <select id="pur-pay-select" class="w-full p-2.5 rounded-xl bg-sp-dark border border-sp-border text-white">
+              <option value="caja">Efectivo de Caja (Se resta del Corte Z)</option>
+              <option value="transferencia">Transferencia Bancaria</option>
+              <option value="credito">Crédito Proveedor</option>
+            </select>
+          </div>
+          <button type="button" onclick="submitPurchase()" class="sr-btn w-full py-3 rounded-xl bg-sp-gold hover:bg-amber-400 text-sp-dark font-extrabold text-sm shadow-lg mt-1">
+            ✓ Guardar Entrada y Actualizar Inventario
+          </button>
+        </div>
+      </div>
+
+      <div class="lg:col-span-7 bg-sp-navy border border-sp-border rounded-2xl p-5 shadow-xl">
+        <h3 class="font-display text-xl font-bold uppercase text-white mb-3">Bitácora de Compras del Turno</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-[#081529] text-sp-gold uppercase font-bold">
+              <tr>
+                <th class="p-3">Hora</th>
+                <th class="p-3">Proveedor</th>
+                <th class="p-3">Insumo</th>
+                <th class="p-3">Cantidad</th>
+                <th class="p-3">Total</th>
+                <th class="p-3">Pago</th>
+              </tr>
+            </thead>
+            <tbody id="purchases-tbody" class="divide-y divide-slate-800"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VISTA 5: CORTE DE CAJA Z Y RENTABILIDAD                             -->
+    <!-- =================================================================== -->
+    <section id="view-reports" class="hidden flex-1 p-4 sm:p-6 max-w-[1600px] w-full mx-auto space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="font-display text-2xl font-bold uppercase text-sp-gold">Corte de Caja Z & Utilidad Bruta</h2>
+          <p class="text-xs text-slate-300">Resumen financiero del turno (6:00 PM - 2:00 AM) con arqueo de efectivo y margen de ganancia.</p>
+        </div>
+        <button type="button" onclick="printShiftZReport()" class="sr-btn px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold flex items-center gap-2 shadow">
+          <i class="fa-solid fa-print"></i> Imprimir Corte Z (80mm)
+        </button>
+      </div>
+
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-sp-navy border border-sp-border rounded-2xl p-4">
+          <span class="text-xs text-slate-400 font-bold uppercase block">Fondo Inicial Caja</span>
+          <span id="rep-initial-fund" class="font-mono text-2xl font-extrabold text-white mt-1 block">$2,000.00</span>
+        </div>
+        <div class="bg-sp-navy border border-sp-border rounded-2xl p-4">
+          <span class="text-xs text-slate-400 font-bold uppercase block">Ventas Totales (POS + Billar)</span>
+          <span id="rep-total-sales" class="font-mono text-2xl font-extrabold text-emerald-400 mt-1 block">$0.00</span>
+        </div>
+        <div class="bg-sp-navy border border-sp-border rounded-2xl p-4">
+          <span class="text-xs text-slate-400 font-bold uppercase block">Costo Insumos + Merma</span>
+          <span id="rep-total-cogs" class="font-mono text-2xl font-extrabold text-amber-400 mt-1 block">$0.00</span>
+        </div>
+        <div class="bg-sp-card border-2 border-sp-gold rounded-2xl p-4">
+          <span class="text-xs text-sp-gold font-bold uppercase block">Utilidad Bruta Turno</span>
+          <span id="rep-gross-profit" class="font-mono text-2xl font-extrabold text-white mt-1 block">$0.00</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-5 bg-sp-navy border border-sp-border rounded-2xl p-5 space-y-2.5 text-xs">
+          <h3 class="font-display text-lg font-bold uppercase text-white border-b border-sp-border pb-2">Arqueo de Gaveta de Efectivo</h3>
+          <div class="flex justify-between py-1"><span>(+) Fondo Inicial:</span><span class="font-mono font-bold">$2,000.00</span></div>
+          <div class="flex justify-between py-1 text-emerald-400"><span>(+) Ventas Cobradas en Efectivo:</span><span id="rep-cash-in" class="font-mono font-bold">$0.00</span></div>
+          <div class="flex justify-between py-1 text-blue-400"><span>(i) Ventas Tarjeta / Transferencia:</span><span id="rep-electronic-in" class="font-mono font-bold">$0.00</span></div>
+          <div class="flex justify-between py-1 text-amber-300"><span>(i) Ingreso Exclusivo Billar:</span><span id="rep-billiard-in" class="font-mono font-bold">$0.00</span></div>
+          <div class="flex justify-between py-1 text-rose-400"><span>(-) Compras Pagadas con Caja:</span><span id="rep-cash-out" class="font-mono font-bold">-$0.00</span></div>
+          <div class="flex justify-between pt-3 border-t border-sp-border text-base font-extrabold text-sp-gold">
+            <span>EFECTIVO ESPERADO:</span>
+            <span id="rep-expected-cash" class="font-mono">$2,000.00</span>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 bg-sp-navy border border-sp-border rounded-2xl p-5">
+          <h3 class="font-display text-lg font-bold uppercase text-white mb-3">Tickets Cobrados en el Turno</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-[#081529] text-sp-gold uppercase font-bold">
+                <tr>
+                  <th class="p-2.5">Folio</th>
+                  <th class="p-2.5">Mesa</th>
+                  <th class="p-2.5">Pago</th>
+                  <th class="p-2.5">Total</th>
+                  <th class="p-2.5">Utilidad</th>
+                </tr>
+              </thead>
+              <tbody id="reports-tickets-tbody" class="divide-y divide-slate-800"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- MODALES                                                               -->
+  <!-- ===================================================================== -->
+  <div id="new-item-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-sp-navy border-2 border-emerald-500 rounded-2xl max-w-md w-full p-5 space-y-3.5 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-sp-border pb-2">
+        <h3 class="font-display text-xl font-bold uppercase text-emerald-400">Nuevo Insumo de Almacén</h3>
+        <button type="button" onclick="closeNewItemModal()" class="text-slate-300 hover:text-white font-bold">✕</button>
+      </div>
+      <div class="space-y-2.5 text-xs">
+        <div>
+          <label class="block font-bold text-slate-300 mb-1">Nombre del Insumo</label>
+          <input id="new-inv-name" type="text" placeholder="Ej. Cerveza Indio Media 355ml / Ron Blanco (Oz)" class="w-full p-2.5 rounded-xl bg-sp-dark border border-sp-border text-white focus:border-emerald-400 focus:outline-none">
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block font-bold text-slate-300 mb-1">Categoría</label>
+            <select id="new-inv-cat" class="w-full p-2.5 rounded-xl bg-sp-dark border border-sp-border text-white">
+              <option value="Cervezas">Cervezas</option>
+              <option value="Licores">Licores y Destilados</option>
+              <option value="Alimentos">Alimentos / Cocina</option>
+              <option value="Insumos">Insumos y Desechables</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-300 mb-1">Unidad de Medida</label>
+            <select id="new-inv-unit" class="w-full p-2.5 rounded-xl bg-sp-dark border border-sp-border text-white">
+              <option value="pzas">pzas</option>
+              <option value="oz">oz</option>
+              <option value="litros">litros</option>
+              <option value="porc">porc</option>
+              <option value="latas">latas</option>
+              <option value="kits">kits</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="block font-bold text-slate-300 mb-1">Stock Inicial</label>
+            <input id="new-inv-stock" type="number" step="0.1" min="0" value="24" class="w-full p-2 rounded-xl bg-sp-dark border border-sp-border font-mono font-bold text-white">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-300 mb-1">Stock Mínimo</label>
+            <input id="new-inv-min" type="number" step="0.1" min="0" value="6" class="w-full p-2 rounded-xl bg-sp-dark border border-sp-border font-mono font-bold text-white">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-300 mb-1">Costo ($)</label>
+            <input id="new-inv-cost" type="number" step="0.1" min="0" value="15.00" class="w-full p-2 rounded-xl bg-sp-dark border border-sp-border font-mono font-bold text-white">
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeNewItemModal()" class="px-4 py-2 rounded-xl bg-sp-card text-xs font-bold text-white">Cancelar</button>
+          <button type="button" onclick="saveNewInventoryItem()" class="sr-btn px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold">✓ Guardar Insumo</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="new-product-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-sp-navy border-2 border-sp-gold rounded-2xl max-w-md w-full p-5 space-y-3.5 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-sp-border pb-2">
+        <h3 class="font-display text-xl font-bold uppercase text-sp-gold">Nuevo Producto del Menú</h3>
+        <button type="button" onclick="closeNewProductModal()" class="text-slate-300 hover:text-white font-bold">✕</button>
+      </div>
+      <div class="space-y-2.5 text-xs">
+        <div>
+          <label class="block font-bold text-slate-300 mb-1">Nombre del Producto</label>
+          <input id="new-prod-name" type="text" placeholder="Ej. Boneless BBQ 500g / Mojito Clásico" class="w-full p-2.5 rounded-xl bg-sp-dark border border-sp-border text-white focus:border-sp-gold focus:outline-none">
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block font-bold text-slate-300 mb-1">Precio Venta ($ MXN)</label>
+            <input id="new-prod-price" type="number" step="1" min="1" value="120" class="w-full p-2.5 rounded-xl bg-sp-dark border border-sp-border font-mono font-bold text-white">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-300 mb-1">Ícono Emoji</label>
+            <input id="new-prod-icon" type="text" maxlength="4" value="🍽️" class="w-full p-2.5 rounded-xl bg-sp-dark border border-sp-border text-center text-base">
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block font-bold text-slate-300 mb-1">Categoría Comandero</label>
+            <select id="new-prod-group" class="w-full p-2.5 rounded-xl bg-sp-dark border border-sp-border text-white">
+              <option value="cervezas">Cervezas</option>
+              <option value="drinks">Drinks</option>
+              <option value="snacks">Snacks</option>
+              <option value="promos">Promos</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-300 mb-1">Subfamilia</label>
+            <select id="new-prod-family" class="w-full p-2.5 rounded-xl bg-sp-dark border border-sp-border text-white">
+              <option value="medias">Medias / Botella</option>
+              <option value="cubetas">Cubetas & Tarros</option>
+              <option value="cocteles">Cocteles / Shots</option>
+              <option value="alitas">Alitas & Boneless</option>
+              <option value="botanas">Nachos & Burgers</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-300 mb-1">Estación de Preparación</label>
+          <select id="new-prod-station" class="w-full p-2.5 rounded-xl bg-sp-dark border border-sp-border text-white">
+            <option value="Barra">Barra</option>
+            <option value="Cocina">Cocina</option>
+            <option value="Barra/Cocina">Barra/Cocina</option>
+          </select>
+        </div>
+        <div class="bg-sp-card/70 border border-sp-border rounded-xl p-2.5 space-y-2">
+          <span class="block font-bold text-sp-gold text-[11px]">Receta inicial (opcional)</span>
+          <div class="grid grid-cols-12 gap-2">
+            <select id="new-prod-recipe-inv" class="col-span-8 min-w-0 truncate p-2 rounded-lg bg-sp-dark border border-sp-border text-white text-[11px]"></select>
+            <input id="new-prod-recipe-qty" type="number" step="0.1" min="0" value="1" placeholder="Cant." class="col-span-4 p-2 rounded-lg bg-sp-dark border border-sp-border font-mono text-white text-[11px]">
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeNewProductModal()" class="px-4 py-2 rounded-xl bg-sp-card text-xs font-bold text-white">Cancelar</button>
+          <button type="button" onclick="saveNewMenuProduct()" class="sr-btn px-4 py-2 rounded-xl bg-sp-gold hover:bg-amber-400 text-sp-dark text-xs font-extrabold">✓ Guardar Producto</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="recipes-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-sp-navy border-2 border-sp-gold rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="bg-[#06101F] px-4 py-3 border-b border-sp-border flex items-center justify-between gap-2">
+        <div>
+          <h3 class="font-display text-xl font-bold uppercase text-sp-gold leading-none">Recetas y Descuento de Inventario</h3>
+          <p class="text-[11px] text-slate-300 mt-1">Define qué insumos y qué cantidad se descuentan del almacén por cada unidad vendida.</p>
+        </div>
+        <button type="button" onclick="closeRecipesModal()" class="w-8 h-8 rounded-lg bg-sp-card hover:bg-sp-red text-white font-bold">✕</button>
+      </div>
+      <div class="p-4 space-y-4 overflow-y-auto text-xs flex-1">
+        <div>
+          <label class="block font-bold text-sp-gold uppercase text-[11px] mb-1">Producto del Menú / Comandero</label>
+          <select id="rec-product-select" onchange="renderRecipeEditor()" class="w-full p-2.5 rounded-xl bg-sp-dark border border-sp-border text-white font-bold"></select>
+        </div>
+        <div class="bg-sp-card/70 border border-sp-border rounded-xl p-3 grid grid-cols-1 sm:grid-cols-12 gap-2 items-end">
+          <div class="sm:col-span-6 min-w-0">
+            <label class="block font-bold text-slate-300 mb-1">Insumo de Almacén</label>
+            <select id="rec-inv-select" class="w-full min-w-0 truncate p-2 rounded-xl bg-sp-dark border border-sp-border text-white"></select>
+          </div>
+          <div class="sm:col-span-3">
+            <label class="block font-bold text-slate-300 mb-1">Cantidad</label>
+            <input id="rec-qty-input" type="number" step="0.1" min="0.1" value="1" onkeydown="if(event.key==='Enter'){ event.preventDefault(); addIngredientToRecipe(); }" class="w-full p-2 rounded-xl bg-sp-dark border border-sp-border font-mono font-bold text-white">
+          </div>
+          <div class="sm:col-span-3">
+            <button type="button" onclick="addIngredientToRecipe()" class="sr-btn w-full py-2 px-3 rounded-xl bg-sp-gold hover:bg-amber-400 text-sp-dark font-extrabold">+ Agregar</button>
+          </div>
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <span class="font-bold text-slate-200 uppercase text-[11px]">Insumos vinculados a este producto</span>
+            <span id="rec-cost-preview" class="font-mono font-bold text-emerald-400">Costo receta: $0.00</span>
+          </div>
+          <div id="rec-items-list" class="space-y-2"></div>
+        </div>
+      </div>
+      <div class="p-3.5 bg-[#06101F] border-t border-sp-border flex justify-between items-center gap-2">
+        <span class="text-[11px] text-slate-400">Los cambios se guardan y sincronizan automáticamente.</span>
+        <button type="button" onclick="closeRecipesModal()" class="px-4 py-2 rounded-xl bg-sp-gold text-sp-dark text-xs font-extrabold">Listo</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="order-popup-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-sp-navy border-2 border-sp-gold rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="bg-[#06101F] px-4 py-3 border-b border-sp-border flex items-center justify-between gap-2">
+        <div>
+          <h3 class="font-display text-xl font-bold uppercase text-sp-gold leading-none">
+            Pedido Actual — <span id="popup-order-table" class="text-white">Mesa</span>
+          </h3>
+          <p class="text-[11px] text-slate-300 mt-1">
+            Personas: <strong id="popup-order-guests" class="text-white">2</strong> •
+            Ítems: <strong id="popup-order-count" class="text-sp-gold">0</strong>
+          </p>
+        </div>
+        <button type="button" onclick="closeOrderPopupModal()" class="w-8 h-8 rounded-lg bg-sp-card hover:bg-sp-red text-white font-bold">✕</button>
+      </div>
+      <div id="popup-order-items" class="flex-1 overflow-y-auto p-4 space-y-2 bg-sp-dark/60 text-xs"></div>
+      <div class="p-4 bg-sp-navy border-t border-sp-border space-y-3">
+        <div class="bg-sp-dark rounded-xl p-3 border border-sp-border space-y-1 text-xs">
+          <div class="flex justify-between text-slate-300">
+            <span>Subtotal Consumo:</span>
+            <span id="popup-order-subtotal" class="font-mono font-bold text-white">$0.00</span>
+          </div>
+          <div id="popup-order-billiard-row" class="flex justify-between text-emerald-300">
+            <span>Renta Billar:</span>
+            <span id="popup-order-billiard" class="font-mono font-bold">$0.00</span>
+          </div>
+          <div class="flex justify-between text-rose-400">
+            <span>Descuento:</span>
+            <span id="popup-order-discount" class="font-mono font-bold">-$0.00</span>
+          </div>
+          <div class="flex justify-between text-base font-extrabold text-sp-gold pt-1.5 border-t border-sp-border">
+            <span>TOTAL DEL PEDIDO:</span>
+            <span id="popup-order-total" class="font-mono text-lg">$0.00</span>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+          <button type="button" onclick="sendOrderToStations(); renderOrderPopupModal();" class="sr-btn py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-xs">📤 Enviar Comanda</button>
+          <button type="button" onclick="closeOrderPopupModal(); openCheckoutModal();" class="sr-btn py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs">💵 Ir a Cobrar</button>
+          <button type="button" onclick="closeOrderPopupModal()" class="sr-btn col-span-2 sm:col-span-1 py-2.5 px-3 rounded-xl bg-sp-card hover:bg-slate-700 text-white font-bold text-xs border border-sp-border">Cerrar Ventana</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="auth-pin-modal" class="hidden fixed inset-0 z-[80] bg-black/85 flex items-center justify-center p-4">
+    <div class="bg-sp-navy border-2 border-sp-gold rounded-2xl max-w-sm w-full p-5 space-y-3.5 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-sp-border pb-2">
+        <h3 class="font-display text-lg font-bold uppercase text-sp-gold">Autorización de Administrador</h3>
+        <button type="button" onclick="closeAuthPinModal()" class="text-slate-300 hover:text-white font-bold">✕</button>
+      </div>
+      <p id="auth-pin-reason" class="text-xs text-slate-300">
+        Ingresa la contraseña de un usuario Admin o la clave de supervisor para autorizar esta acción.
+      </p>
+      <input id="auth-pin-input" type="password" maxlength="20" placeholder="Clave de Admin / Supervisor"
+        onkeydown="if(event.key==='Enter') confirmAuthPinAction()"
+        class="w-full p-2.5 rounded-xl bg-sp-dark border border-sp-border text-center font-mono text-base font-bold text-white tracking-widest focus:border-sp-gold focus:outline-none">
+      <div class="flex justify-end gap-2 pt-1">
+        <button type="button" onclick="closeAuthPinModal()" class="px-4 py-2 rounded-xl bg-sp-card hover:bg-slate-700 text-xs font-bold text-white">Cancelar</button>
+        <button type="button" onclick="confirmAuthPinAction()" class="px-4 py-2 rounded-xl bg-sp-gold hover:bg-amber-400 text-sp-dark text-xs font-extrabold">Autorizar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="checkout-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 overflow-y-auto">
+    <div class="bg-sp-navy border-2 border-sp-gold rounded-2xl max-w-3xl w-full grid grid-cols-1 md:grid-cols-2 overflow-hidden shadow-2xl my-auto">
+      <div class="p-5 space-y-3.5">
+        <div class="flex items-center justify-between border-b border-sp-border pb-2.5">
+          <h3 class="font-display text-xl font-bold uppercase text-sp-gold">Cobrar Cuenta — <span id="chk-table-title" class="text-white">Mesa</span></h3>
+          <button type="button" onclick="closeCheckoutModal()" class="w-8 h-8 rounded-lg bg-sp-card hover:bg-sp-red text-white font-bold">✕</button>
+        </div>
+        <div class="bg-sp-dark p-3 rounded-xl border border-sp-border space-y-1.5 text-xs">
+          <div class="flex justify-between"><span>Subtotal Neto:</span><span id="chk-subtotal" class="font-mono font-bold">$0.00</span></div>
+          <div class="flex justify-between items-center">
+            <span>Propina Sugerida:</span>
+            <div class="flex gap-1">
+              <button type="button" onclick="setCheckoutTip(0)" class="chk-tip-btn px-2 py-0.5 rounded bg-sp-gold text-sp-dark font-bold" data-tip="0">0%</button>
+              <button type="button" onclick="setCheckoutTip(10)" class="chk-tip-btn px-2 py-0.5 rounded bg-sp-card text-white" data-tip="10">10%</button>
+              <button type="button" onclick="setCheckoutTip(15)" class="chk-tip-btn px-2 py-0.5 rounded bg-sp-card text-white" data-tip="15">15%</button>
+            </div>
+          </div>
+          <div class="flex justify-between items-center">
+            <span>Dividir entre personas:</span>
+            <input id="chk-split-input" type="number" min="1" max="20" value="1" oninput="recalcCheckout()" class="w-14 bg-sp-card border border-sp-border rounded px-2 py-0.5 text-center font-mono font-bold text-white">
+          </div>
+          <div class="flex justify-between text-base font-extrabold text-sp-gold pt-2 border-t border-sp-border">
+            <span>TOTAL A COBRAR:</span>
+            <span id="chk-grand-total" class="font-mono">$0.00</span>
+          </div>
+          <div id="chk-split-result" class="hidden flex justify-between text-emerald-400 font-bold">
+            <span>Por persona:</span>
+            <span id="chk-per-person" class="font-mono">$0.00</span>
+          </div>
+        </div>
+
+        <div id="chk-balls-box" class="hidden bg-sp-card/80 border border-sp-gold/60 rounded-xl p-3 space-y-2 text-xs">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-extrabold uppercase text-sp-gold text-[11px]">🎱 Recepción de Bolas de Billar</span>
+            <span id="chk-balls-status-badge" class="px-2 py-0.5 rounded bg-rose-900/80 text-rose-200 font-bold text-[10px]">Pendiente</span>
+          </div>
+          <label class="flex items-center gap-2 cursor-pointer text-white font-semibold">
+            <input id="chk-balls-complete" type="checkbox" onchange="onBallsReceiptChange()" class="w-4 h-4 accent-emerald-500 rounded">
+            <span>Juego completo (15 bolas + bola blanca) y en buen estado</span>
+          </label>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+            <div>
+              <label class="block text-[10px] font-bold text-slate-300 mb-0.5">Bolas recibidas (0 - 16)</label>
+              <input id="chk-balls-count" type="number" min="0" max="16" value="16" oninput="onBallsReceiptChange()" class="w-full px-2 py-1 rounded-lg bg-sp-dark border border-sp-border font-mono font-bold text-white text-xs">
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-300 mb-0.5">Observación / Faltante</label>
+              <input id="chk-balls-note" type="text" placeholder="Ej. Completa / Falta bola 8" class="w-full px-2 py-1 rounded-lg bg-sp-dark border border-sp-border text-white text-xs">
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-1.5 text-xs">
+          <label class="block font-bold text-slate-300">Método de Pago</label>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" onclick="selectCheckoutPay('Efectivo')" id="chk-pay-Efectivo" class="chk-pay-btn py-2 rounded-xl font-bold bg-sp-gold text-sp-dark">💵 Efectivo</button>
+            <button type="button" onclick="selectCheckoutPay('Tarjeta')" id="chk-pay-Tarjeta" class="chk-pay-btn py-2 rounded-xl font-bold bg-sp-card text-white border border-sp-border">💳 Tarjeta</button>
+            <button type="button" onclick="selectCheckoutPay('Transferencia')" id="chk-pay-Transferencia" class="chk-pay-btn py-2 rounded-xl font-bold bg-sp-card text-white border border-sp-border">📲 Transf.</button>
+          </div>
+        </div>
+
+        <div id="chk-cash-box" class="bg-sp-dark p-3 rounded-xl border border-sp-border space-y-1.5 text-xs">
+          <div class="flex items-center justify-between">
+            <span>Efectivo recibido ($):</span>
+            <input id="chk-cash-received" type="number" oninput="recalcCheckout()" class="w-28 bg-sp-card border border-sp-border rounded px-2 py-1 text-right font-mono font-bold text-white">
+          </div>
+          <div class="flex justify-between font-bold text-emerald-400 text-sm">
+            <span>Cambio a entregar:</span>
+            <span id="chk-change-due" class="font-mono">$0.00</span>
+          </div>
+        </div>
+
+        <div class="pt-1">
+          <button type="button" id="chk-finalize-btn" onclick="finalizeTableCheckout()" class="sr-btn w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs shadow-lg">
+            ✓ Finalizar y Liberar (Imprime Ticket)
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-slate-200 p-4 flex items-center justify-center">
+        <div id="print-ticket-area" class="bg-white text-black w-full max-w-[275px] p-4 shadow-lg font-mono text-[11px] leading-snug"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="note-modal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+    <div class="bg-sp-navy border-2 border-sp-gold rounded-2xl max-w-sm w-full p-5 space-y-3">
+      <h3 class="font-display text-lg font-bold uppercase text-sp-gold">Observaciones del Producto</h3>
+      <p id="note-item-name" class="text-xs text-slate-300 font-bold">Producto</p>
+      <input id="note-input-field" type="text" placeholder="Ej. Sin cebolla, bien fría, salsa aparte..." class="w-full p-2.5 rounded-xl bg-sp-dark border border-sp-border text-xs text-white focus:border-sp-gold focus:outline-none">
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="closeNoteModal()" class="px-4 py-2 rounded-xl bg-sp-card text-xs font-bold">Cancelar</button>
+        <button type="button" onclick="saveNoteFromModal()" class="px-4 py-2 rounded-xl bg-sp-gold text-sp-dark text-xs font-extrabold">Guardar Nota</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="merma-modal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+    <div class="bg-sp-navy border-2 border-sp-red rounded-2xl max-w-md w-full p-5 space-y-3">
+      <div class="flex justify-between items-center">
+        <h3 class="font-display text-lg font-bold uppercase text-sp-red">Registrar Merma o Cortesía</h3>
+        <button type="button" onclick="closeMermaModal()" class="text-slate-300 hover:text-white font-bold">✕</button>
+      </div>
+      <div class="space-y-2.5 text-xs">
+        <div>
+          <label class="block text-slate-300 font-bold mb-1">Insumo Afectado</label>
+          <select id="merma-item-select" class="w-full p-2.5 rounded-xl bg-sp-dark border border-sp-border text-white"></select>
+        </div>
+        <div>
+          <label class="block text-slate-300 font-bold mb-1">Cantidad a Descontar</label>
+          <input id="merma-qty-input" type="number" min="1" value="1" class="w-full p-2.5 rounded-xl bg-sp-dark border border-sp-border font-mono font-bold text-white">
+        </div>
+        <div>
+          <label class="block text-slate-300 font-bold mb-1">Motivo</label>
+          <select id="merma-reason-select" class="w-full p-2.5 rounded-xl bg-sp-dark border border-sp-border text-white">
+            <option>Botella rota / Derrame en barra</option>
+            <option>Cortesía Torneo / Cliente VIP</option>
+            <option>Merma de cocina</option>
+          </select>
+        </div>
+        <button type="button" onclick="confirmMerma()" class="sr-btn w-full py-2.5 rounded-xl bg-sp-red hover:bg-red-600 text-white font-extrabold">Descontar del Inventario</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="config-modal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+    <div class="bg-sp-navy border-2 border-sp-gold rounded-2xl max-w-md w-full p-5 space-y-4">
+      <h3 class="font-display text-lg font-bold uppercase text-sp-gold">Configuración — Billar e Impresoras</h3>
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block font-bold text-slate-300 mb-1">Tarifa por Hora ($ MXN)</label>
+          <input id="cfg-rate-input" type="number" value="120" class="w-full p-2.5 rounded-xl bg-sp-dark border border-sp-border font-mono font-bold text-white">
+        </div>
+        <div>
+          <label class="block font-bold text-slate-300 mb-1">Modalidad de Cobro</label>
+          <select id="cfg-mode-select" class="w-full p-2.5 rounded-xl bg-sp-dark border border-sp-border text-white">
+            <option value="exact">Por minuto exacto (proporcional)</option>
+            <option value="15">Bloques de 15 minutos</option>
+            <option value="30">Bloques de 30 minutos</option>
+          </select>
+        </div>
+        <div class="border-t border-sp-border pt-2.5 space-y-2">
+          <span class="block font-extrabold text-sp-gold uppercase text-[10px]">Impresoras Térmicas Windows (Vacío = Predeterminada)</span>
+          <input id="cfg-printer-caja" type="text" placeholder="Impresora Caja / Tickets" class="w-full p-2 rounded-xl bg-sp-dark border border-sp-border text-white">
+          <input id="cfg-printer-barra" type="text" placeholder="Impresora Barra (Bebidas)" class="w-full p-2 rounded-xl bg-sp-dark border border-sp-border text-white">
+          <input id="cfg-printer-cocina" type="text" placeholder="Impresora Cocina (Snacks)" class="w-full p-2 rounded-xl bg-sp-dark border border-sp-border text-white">
+        </div>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="closeConfigModal()" class="px-4 py-2 rounded-xl bg-sp-card text-xs font-bold">Cancelar</button>
+        <button type="button" onclick="saveBilliardConfig()" class="px-4 py-2 rounded-xl bg-sp-gold text-sp-dark text-xs font-extrabold">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="login-modal" class="hidden fixed inset-0 z-[70] bg-sp-dark/95 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-sp-navy border-2 border-sp-gold rounded-2xl max-w-md w-full overflow-hidden shadow-2xl">
+      <div class="bg-[#06101F] px-5 py-4 border-b border-sp-border flex items-center justify-between">
+        <div>
+          <h2 class="font-display text-2xl font-bold uppercase text-sp-gold tracking-wide">SPORT PLANET DELICIAS</h2>
+          <p class="text-xs text-slate-300 mt-1">Selecciona tu usuario e ingresa tu contraseña para entrar al sistema.</p>
+        </div>
+        <button type="button" onclick="closeLoginModal()" class="text-slate-300 hover:text-white font-bold">✕</button>
+      </div>
+      <form onsubmit="submitUserLogin(event)" class="p-5 space-y-4 text-xs">
+        <div>
+          <label class="block font-bold text-slate-300 mb-1">Usuario</label>
+          <select id="login-user-select" class="w-full p-2.5 rounded-xl bg-sp-dark border border-sp-border text-white font-bold focus:border-sp-gold focus:outline-none"></select>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-300 mb-1">Contraseña / PIN</label>
+          <input id="login-user-pass" type="password" autocomplete="current-password" placeholder="Ingresa tu contraseña" class="w-full p-2.5 rounded-xl bg-sp-dark border border-sp-border text-white font-mono font-bold focus:border-sp-gold focus:outline-none">
+        </div>
+        <p id="login-error-msg" class="hidden text-rose-400 font-bold text-[11px]"></p>
+        <button type="submit" class="sr-btn w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs shadow-lg">✓ Entrar al Sistema</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="users-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-sp-navy border-2 border-sp-gold rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="bg-[#06101F] px-4 py-3 border-b border-sp-border flex items-center justify-between gap-2">
+        <div>
+          <h3 class="font-display text-xl font-bold uppercase text-sp-gold leading-none">Usuarios y Contraseñas del Sistema</h3>
+          <p class="text-[11px] text-slate-300 mt-1">Da de alta meseros, cajeros y administradores con su contraseña de acceso.</p>
+        </div>
+        <button type="button" onclick="closeUsersModal()" class="w-8 h-8 rounded-lg bg-sp-card hover:bg-sp-red text-white font-bold">✕</button>
+      </div>
+      <div class="p-4 space-y-4 overflow-y-auto text-xs flex-1">
+        <div class="bg-sp-card/70 border border-sp-border rounded-xl p-3.5 space-y-3">
+          <span class="block font-extrabold uppercase text-sp-gold text-[11px]">+ Nuevo / Editar Usuario</span>
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+            <div class="sm:col-span-5">
+              <label class="block font-bold text-slate-300 mb-1">Nombre</label>
+              <input id="new-user-name" type="text" placeholder="Ej. Carlos / Ana / Admin" class="w-full p-2 rounded-xl bg-sp-dark border border-sp-border text-white focus:border-sp-gold focus:outline-none">
+            </div>
+            <div class="sm:col-span-4">
+              <label class="block font-bold text-slate-300 mb-1">Rol</label>
+              <select id="new-user-role" class="w-full p-2 rounded-xl bg-sp-dark border border-sp-border text-white">
+                <option value="Mesero">Mesero</option>
+                <option value="Cajero">Cajero</option>
+                <option value="Admin">Admin</option>
+              </select>
+            </div>
+            <div class="sm:col-span-3">
+              <label class="block font-bold text-slate-300 mb-1">Contraseña / PIN</label>
+              <input id="new-user-pass" type="password" inputmode="numeric" placeholder="1234" class="w-full p-2 rounded-xl bg-sp-dark border border-sp-border font-mono font-bold text-white focus:border-sp-gold focus:outline-none">
+            </div>
+          </div>
+          <div class="flex justify-end">
+            <button type="button" onclick="createSystemUser()" class="sr-btn px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold">✓ Guardar Usuario</button>
+          </div>
+        </div>
+        <div class="mt-4 pt-3 border-t border-sp-border">
+          <span class="block font-bold text-slate-200 uppercase text-[11px] mb-2">Usuarios Registrados</span>
+          <div id="users-list-container" class="space-y-2 max-h-60 overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+      <div class="p-3.5 bg-[#06101F] border-t border-sp-border flex justify-end">
+        <button type="button" onclick="closeUsersModal()" class="px-4 py-2 rounded-xl bg-sp-gold text-sp-dark text-xs font-extrabold">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container" class="fixed bottom-4 right-4 z-[90] flex flex-col gap-2 pointer-events-none"></div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+  <script>
+    const SUPERVISOR_PIN = '1234';
+    const USERS_STORAGE_KEY = 'sportPlanetDelicias_users_v1';
+
+    let pendingAuthCallback = null;
+    let inventoryUnlocked = false;
+    let billiardBallsVerified = false;
+    let systemUsers = [];
+    let currentUser = null;
+    let editingUserId = null;
+
+    const inventory = [
+      { id: 'INV-01', name: 'Cerveza Corona Media 355ml', cat: 'Cervezas', stock: 168, min: 48, unit: 'pzas', cost: 17.50 },
+      { id: 'INV-02', name: 'Cerveza Victoria Media 355ml', cat: 'Cervezas', stock: 120, min: 48, unit: 'pzas', cost: 17.50 },
+      { id: 'INV-03', name: 'Cerveza Michelob Ultra 355ml', cat: 'Cervezas', stock: 44, min: 36, unit: 'pzas', cost: 19.50 },
+      { id: 'INV-04', name: 'Cerveza Barril Tarro 1L', cat: 'Cervezas', stock: 40, min: 15, unit: 'litros', cost: 28.00 },
+      { id: 'INV-05', name: 'Tequila Reposado (Onza)', cat: 'Licores', stock: 64, min: 20, unit: 'oz', cost: 24.00 },
+      { id: 'INV-06', name: 'Whisky Buchanans / Red Label (Onza)', cat: 'Licores', stock: 48, min: 15, unit: 'oz', cost: 32.00 },
+      { id: 'INV-07', name: 'Alitas de Pollo Frescas', cat: 'Alimentos', stock: 210, min: 60, unit: 'pzas', cost: 6.50 },
+      { id: 'INV-08', name: 'Pechuga Boneless (Porción 250g)', cat: 'Alimentos', stock: 32, min: 12, unit: 'porc', cost: 34.00 },
+      { id: 'INV-09', name: 'Papas Gajo / Francesa (Porción)', cat: 'Alimentos', stock: 45, min: 15, unit: 'porc', cost: 18.00 },
+      { id: 'INV-10', name: 'Carne Sirloin + Pan Burger', cat: 'Alimentos', stock: 26, min: 10, unit: 'pzas', cost: 42.00 },
+      { id: 'INV-11', name: 'Totopos, Queso y Arrachera Nachos', cat: 'Alimentos', stock: 24, min: 10, unit: 'porc', cost: 38.00 },
+      { id: 'INV-12', name: 'Refresco / Mezclador Lata', cat: 'Insumos', stock: 96, min: 30, unit: 'latas', cost: 11.00 },
+      { id: 'INV-13', name: 'Kit Salsas, Aderezos y Servilletas', cat: 'Insumos', stock: 110, min: 25, unit: 'kits', cost: 5.00 }
+    ];
+
+    const menuCatalog = [
+      { id: 'M1', name: 'Corona Extra', price: 42, group: 'cervezas', family: 'medias', station: 'Barra', icon: '🍺', bg: 'bg-amber-100', recipe: [{ invId: 'INV-01', qty: 1 }] },
+      { id: 'M2', name: 'Victoria Media', price: 42, group: 'cervezas', family: 'medias', station: 'Barra', icon: '🍻', bg: 'bg-amber-100', recipe: [{ invId: 'INV-02', qty: 1 }] },
+      { id: 'M3', name: 'Michelob Ultra', price: 48, group: 'cervezas', family: 'medias', station: 'Barra', icon: '❄️', bg: 'bg-sky-100', recipe: [{ invId: 'INV-03', qty: 1 }] },
+      { id: 'M4', name: 'Tarro Draft 1L', price: 95, group: 'cervezas', family: 'cubetas', station: 'Barra', icon: '🍺', bg: 'bg-emerald-100', recipe: [{ invId: 'INV-04', qty: 1 }] },
+      { id: 'M5', name: 'Cubeta 6 Cervezas', price: 230, group: 'cervezas', family: 'cubetas', station: 'Barra', icon: '🧊', bg: 'bg-emerald-100', recipe: [{ invId: 'INV-01', qty: 6 }] },
+      { id: 'M6', name: 'Cubeta 10 Cervezas', price: 360, group: 'promos', family: 'cubetas', station: 'Barra', icon: '🏆', bg: 'bg-emerald-200', recipe: [{ invId: 'INV-01', qty: 10 }] },
+      { id: 'M7', name: 'Paloma / Tequila', price: 85, group: 'drinks', family: 'cocteles', station: 'Barra', icon: '🍹', bg: 'bg-pink-100', recipe: [{ invId: 'INV-05', qty: 2 }, { invId: 'INV-12', qty: 1 }] },
+      { id: 'M8', name: 'Whisky Preparado', price: 110, group: 'drinks', family: 'cocteles', station: 'Barra', icon: '🥃', bg: 'bg-pink-100', recipe: [{ invId: 'INV-06', qty: 2 }, { invId: 'INV-12', qty: 1 }] },
+      { id: 'M9', name: 'Clamato Preparado', price: 80, group: 'drinks', family: 'cocteles', station: 'Barra', icon: '🍅', bg: 'bg-rose-100', recipe: [{ invId: 'INV-12', qty: 1 }, { invId: 'INV-13', qty: 1 }] },
+      { id: 'M10', name: 'Refresco Lata', price: 35, group: 'drinks', family: 'cocteles', station: 'Barra', icon: '🥤', bg: 'bg-slate-100', recipe: [{ invId: 'INV-12', qty: 1 }] },
+      { id: 'M11', name: 'Alitas (12 Pzas)', price: 165, group: 'snacks', family: 'alitas', station: 'Cocina', icon: '🍗', bg: 'bg-orange-100', recipe: [{ invId: 'INV-07', qty: 12 }, { invId: 'INV-13', qty: 1 }] },
+      { id: 'M12', name: 'Boneless 250g', price: 155, group: 'snacks', family: 'alitas', station: 'Cocina', icon: '🔥', bg: 'bg-orange-100', recipe: [{ invId: 'INV-08', qty: 1 }, { invId: 'INV-13', qty: 1 }] },
+      { id: 'M13', name: 'Papas Gajo', price: 85, group: 'snacks', family: 'botanas', station: 'Cocina', icon: '🍟', bg: 'bg-yellow-100', recipe: [{ invId: 'INV-09', qty: 1 }, { invId: 'INV-13', qty: 1 }] },
+      { id: 'M14', name: 'Nachos Arrachera', price: 175, group: 'snacks', family: 'botanas', station: 'Cocina', icon: '🧀', bg: 'bg-red-100', recipe: [{ invId: 'INV-11', qty: 1 }, { invId: 'INV-13', qty: 1 }] },
+      { id: 'M15', name: 'Burger Sport Planet', price: 145, group: 'snacks', family: 'botanas', station: 'Cocina', icon: '🍔', bg: 'bg-red-100', recipe: [{ invId: 'INV-10', qty: 1 }, { invId: 'INV-09', qty: 0.5 }] },
+      { id: 'M16', name: 'Combo Partido (Alitas + Cubeta)', price: 490, group: 'promos', family: 'alitas', station: 'Barra/Cocina', icon: '⚽', bg: 'bg-amber-200', recipe: [{ invId: 'INV-01', qty: 10 }, { invId: 'INV-07', qty: 12 }, { invId: 'INV-13', qty: 1 }] }
+    ];
+
+    const tables = [
+      { id: 'B1', name: 'Billar 1', zone: 'billiard', running: true, elapsedSec: 3420, guests: 3, discountPct: 0, orders: [{ uid: 'u1', prodId: 'M5', qty: 1, note: 'Bien fría / Escarchado', sent: true }, { uid: 'u2', prodId: 'M11', qty: 1, note: 'Salsa BBQ', sent: true }] },
+      { id: 'B2', name: 'Billar 2', zone: 'billiard', running: false, elapsedSec: 0, guests: 2, discountPct: 0, orders: [] },
+      { id: 'B3', name: 'Billar 3', zone: 'billiard', running: true, elapsedSec: 1640, guests: 4, discountPct: 0, orders: [{ uid: 'u3', prodId: 'M4', qty: 2, note: '', sent: true }] },
+      { id: 'B4', name: 'Billar 4', zone: 'billiard', running: false, elapsedSec: 0, guests: 2, discountPct: 0, orders: [] },
+      { id: 'B5', name: 'Billar 5', zone: 'billiard', running: false, elapsedSec: 0, guests: 2, discountPct: 0, orders: [] },
+      { id: 'B6', name: 'Billar 6', zone: 'billiard', running: false, elapsedSec: 0, guests: 2, discountPct: 0, orders: [] },
+      { id: 'S1', name: 'Pantalla 1', zone: 'salon', running: false, elapsedSec: 0, guests: 4, discountPct: 0, orders: [{ uid: 'u4', prodId: 'M16', qty: 1, note: 'Salsa Búfalo Picante', sent: true }] },
+      { id: 'S2', name: 'Pantalla 2', zone: 'salon', running: false, elapsedSec: 0, guests: 2, discountPct: 0, orders: [] },
+      { id: 'S3', name: 'Pantalla 3', zone: 'salon', running: false, elapsedSec: 0, guests: 2, discountPct: 0, orders: [] },
+      { id: 'S4', name: 'Pantalla 4', zone: 'salon', running: false, elapsedSec: 0, guests: 2, discountPct: 0, orders: [] },
+      { id: 'S5', name: 'Pantalla 5', zone: 'salon', running: false, elapsedSec: 0, guests: 2, discountPct: 0, orders: [] },
+      { id: 'S6', name: 'Pantalla 6', zone: 'salon', running: false, elapsedSec: 0, guests: 2, discountPct: 0, orders: [] },
+      { id: 'S7', name: 'Pantalla 7', zone: 'salon', running: false, elapsedSec: 0, guests: 2, discountPct: 0, orders: [] },
+      { id: 'S8', name: 'Pantalla 8', zone: 'salon', running: false, elapsedSec: 0, guests: 2, discountPct: 0, orders: [] },
+      { id: 'S9', name: 'Pantalla 9', zone: 'salon', running: false, elapsedSec: 0, guests: 2, discountPct: 0, orders: [] },
+      { id: 'S10', name: 'Pantalla 10', zone: 'salon', running: false, elapsedSec: 0, guests: 2, discountPct: 0, orders: [] },
+      { id: 'BAR1', name: 'Barra 1', zone: 'barra', running: false, elapsedSec: 0, guests: 1, discountPct: 0, orders: [] },
+      { id: 'BAR2', name: 'Barra 2', zone: 'barra', running: false, elapsedSec: 0, guests: 1, discountPct: 0, orders: [] },
+      { id: 'BAR3', name: 'Barra 3', zone: 'barra', running: false, elapsedSec: 0, guests: 1, discountPct: 0, orders: [] },
+      { id: 'BAR4', name: 'Barra 4', zone: 'barra', running: false, elapsedSec: 0, guests: 1, discountPct: 0, orders: [] },
+      { id: 'BAR5', name: 'Barra 5', zone: 'barra', running: false, elapsedSec: 0, guests: 1, discountPct: 0, orders: [] },
+      { id: 'BAR6', name: 'Barra 6', zone: 'barra', running: false, elapsedSec: 0, guests: 1, discountPct: 0, orders: [] }
+    ];
+
+    let billiardConfig = {
+      hourlyRate: 120,
+      mode: 'exact',
+      printers: { Caja: '', Barra: '', Cocina: '' }
+    };
+    let selectedTableId = 'B1';
+    let selectedOrderRowUid = 'u1';
+    let activeMenuGroup = 'all';
+    let activeSubFamily = 'all';
+    let checkoutTipPct = 0;
+    let checkoutPayMethod = 'Efectivo';
+    let totalMermaCost = 0;
+
+    const purchasesLog = [
+      { time: '18:10', supplier: 'Grupo Modelo Delicias', itemName: 'Cerveza Corona Media 355ml', qty: '48 pzas', total: 840, payment: 'transferencia' }
+    ];
+    const salesLog = [];
+
+    const firebaseMainConfig = {
+      apiKey: "TU_API_KEY_PRINCIPAL",
+      authDomain: "TU_PROYECTO.firebaseapp.com",
+      databaseURL: "https://TU_PROYECTO-default-rtdb.firebaseio.com",
+      projectId: "TU_PROYECTO",
+      storageBucket: "TU_PROYECTO.appspot.com",
+      messagingSenderId: "000000000000",
+      appId: "1:000000000000:web:xxxxxxxxxxxx"
+    };
+
+    const firebaseMenuConfig = null;
+    let dbPrincipal = null;
+    let dbMenu = null;
+    let ignorarEcoRemoto = false;
+
+    function showToast(msg, type = 'gold') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const toast = document.createElement('div');
+      const styles = {
+        gold: 'bg-sp-gold text-sp-dark border-sp-navy',
+        green: 'bg-emerald-600 text-white border-emerald-300',
+        red: 'bg-sp-red text-white border-white'
+      };
+      toast.className = (styles[type] || styles.gold) + ' border-2 px-4 py-2.5 rounded-xl shadow-2xl font-extrabold text-xs transition-all duration-300';
+      toast.textContent = msg;
+      container.appendChild(toast);
+      setTimeout(() => { toast.style.opacity = '0'; setTimeout(() => toast.remove(), 300); }, 3000);
+    }
+
+    function getCurrentRole() {
+      if (currentUser && currentUser.active && currentUser.role) {
+        return currentUser.role;
+      }
+      return 'Admin';
+    }
+
+    function isCurrentUserAdmin() {
+      return Boolean(currentUser && currentUser.active && currentUser.role === 'Admin');
+    }
+
+    function verifyAdminCredentials(inputPass) {
+      const cleanPass = String(inputPass || '').trim();
+      if (!cleanPass) return null;
+
+      if (isCurrentUserAdmin() && String(currentUser.pass || '').trim() === cleanPass) {
+        return currentUser;
+      }
+
+      const matchedAdmin = systemUsers.find(
+        u => u && u.active && u.role === 'Admin' && String(u.pass || '').trim() === cleanPass
+      );
+      if (matchedAdmin) return matchedAdmin;
+
+      if (cleanPass === String(SUPERVISOR_PIN).trim()) {
+        return systemUsers.find(u => u && u.active && u.role === 'Admin') || { name: 'Supervisor', role: 'Admin', active: true };
+      }
+
+      return null;
+    }
+
+    function canAccessFeature(featureKey) {
+      const role = getCurrentRole();
+      if (role === 'Admin') return true;
+
+      if (role === 'Mesero') {
+        return ['comandero_movil', 'pos', 'tables', 'cambiar_usuario'].includes(featureKey);
+      }
+
+      if (role === 'Cajero') {
+        const blockedForCajero = ['usuarios', 'inventario', 'cancelar', 'descuento'];
+        return !blockedForCajero.includes(featureKey);
+      }
+
+      return false;
+    }
+
+    function enforceRoleAccess(featureKey, onAllowed, customMessage) {
+      if (canAccessFeature(featureKey)) {
+        if (typeof onAllowed === 'function') onAllowed();
+        return true;
+      }
+
+      const role = getCurrentRole();
+      const msg = customMessage || (
+        role === 'Mesero'
+          ? 'Tu rol de Mesero solo permite acceder a Comandero y Áreas y Mesas.'
+          : 'Tu rol de Cajero no tiene permiso para realizar esta acción.'
+      );
+      showToast(msg, 'red');
+
+      if (role === 'Mesero') {
+        const posEl = document.getElementById('view-pos');
+        const tablesEl = document.getElementById('view-tables');
+        const inPos = posEl && !posEl.classList.contains('hidden');
+        const inTables = tablesEl && !tablesEl.classList.contains('hidden');
+        if (!inPos && !inTables) {
+          executeSwitchMainView('pos');
+        }
+      }
+      return false;
+    }
+
+    function openAuthPinModal(reasonText, onAuthorized) {
+      if (isCurrentUserAdmin()) {
+        if (typeof onAuthorized === 'function') onAuthorized();
+        return;
+      }
+      pendingAuthCallback = onAuthorized || null;
+      const reasonEl = document.getElementById('auth-pin-reason');
+      const input = document.getElementById('auth-pin-input');
+      if (reasonEl && reasonText) reasonEl.textContent = reasonText;
+      if (input) input.value = '';
+      document.getElementById('auth-pin-modal').classList.remove('hidden');
+      setTimeout(() => input && input.focus(), 50);
+    }
+
+    function closeAuthPinModal() {
+      pendingAuthCallback = null;
+      document.getElementById('auth-pin-modal').classList.add('hidden');
+    }
+
+    function confirmAuthPinAction() {
+      const inputEl = document.getElementById('auth-pin-input');
+      const entered = inputEl ? String(inputEl.value || '').trim() : '';
+      const validAdmin = verifyAdminCredentials(entered);
+
+      if (!validAdmin) {
+        showToast('Clave incorrecta. No se autorizó la acción.', 'red');
+        if (inputEl) {
+          inputEl.value = '';
+          inputEl.focus();
+        }
+        return;
+      }
+
+      const action = pendingAuthCallback;
+      closeAuthPinModal();
+      if (typeof action === 'function') {
+        action();
+      }
+    }
+
+    function applyRoleRestrictionsToUI() {
+      const role = getCurrentRole();
+      const isMesero = role === 'Mesero';
+      const allowInventory = canAccessFeature('inventario');
+      const allowUsers = canAccessFeature('usuarios');
+
+      document.querySelectorAll('[data-role-feature]').forEach(el => {
+        if (el.getAttribute('data-keep-visible') === 'true') {
+          el.classList.remove('hidden');
+          el.disabled = false;
+          return;
+        }
+        const feat = el.getAttribute('data-role-feature');
+        const allowed = canAccessFeature(feat);
+        el.classList.toggle('hidden', !allowed);
+        el.disabled = !allowed;
+      });
+
+      document.querySelectorAll('button, a, [role="tab"]').forEach(el => {
+        if (el.getAttribute('data-keep-visible') === 'true') {
+          el.classList.remove('hidden');
+          el.disabled = false;
+          return;
+        }
+
+        const txt = (el.textContent || '').toLowerCase().trim();
+        const attr = (el.getAttribute('onclick') || '').toLowerCase();
+
+        if (
+          attr.includes('openloginmodal') ||
+          txt.includes('cambiar usuario') ||
+          txt.includes('cambiar de usuario') ||
+          txt === 'usuario'
+        ) {
+          el.classList.remove('hidden');
+          el.disabled = false;
+          return;
+        }
+
+        if (
+          txt.includes('almacén e insumos') ||
+          txt.includes('almacen e insumos') ||
+          txt.includes('inventario') ||
+          attr.includes("switchmainview('inventory')") ||
+          attr.includes('inventory')
+        ) {
+          el.classList.toggle('hidden', !allowInventory);
+          el.disabled = !allowInventory;
+          return;
+        }
+
+        if (
+          txt.includes('usuarios y claves') ||
+          txt.includes('usuarios y contraseñas') ||
+          attr.includes('openusersmodal')
+        ) {
+          el.classList.toggle('hidden', !allowUsers);
+          el.disabled = !allowUsers;
+          return;
+        }
+
+        if (isMesero) {
+          const isRestrictedForMesero =
+            attr.includes("switchmainview('purchases')") ||
+            attr.includes("switchmainview('reports')") ||
+            attr.includes('openconfigmodal') ||
+            txt.includes('compras') ||
+            txt.includes('corte de caja') ||
+            txt.includes('corte z') ||
+            txt.includes('tarifas e impresoras');
+
+          el.classList.toggle('hidden', isRestrictedForMesero);
+          el.disabled = isRestrictedForMesero;
+        } else {
+          el.classList.remove('hidden');
+          el.disabled = false;
+        }
+      });
+    }
+
+    function setSyncBadge(text, online = false) {
+      const el = document.getElementById('sync-status-badge');
+      if (!el) return;
+      el.textContent = text;
+      el.className = online
+        ? 'px-2 py-0.5 rounded bg-emerald-900/80 text-emerald-300 font-bold text-[10px] whitespace-nowrap'
+        : 'px-2 py-0.5 rounded bg-slate-800 text-amber-300 font-bold text-[10px] whitespace-nowrap';
+    }
+
+    function inicializarFirebaseYRespaldos() {
+      if (typeof firebase === 'undefined' || !firebaseMainConfig.apiKey || firebaseMainConfig.apiKey.startsWith('TU_')) {
+        setSyncBadge('● Respaldo Local', false);
+        return;
+      }
+
+      try {
+        const appMain = firebase.apps.length
+          ? firebase.app('SportPlanetMain')
+          : firebase.initializeApp(firebaseMainConfig, 'SportPlanetMain');
+        dbPrincipal = appMain.database();
+        dbMenu = firebaseMenuConfig
+          ? (firebase.apps.some(a => a.name === 'SportPlanetMenu') ? firebase.app('SportPlanetMenu') : firebase.initializeApp(firebaseMenuConfig, 'SportPlanetMenu')).database()
+          : dbPrincipal;
+
+        setSyncBadge('● Firebase Activo', true);
+
+        dbPrincipal.ref('sportPlanet/estado').on('value', (snap) => {
+          const remoto = snap.val();
+          if (!remoto || ignorarEcoRemoto) return;
+          if (Array.isArray(remoto.tables)) remoto.tables.forEach((tRemota, idx) => tables[idx] && Object.assign(tables[idx], tRemota));
+          if (Array.isArray(remoto.inventory)) remoto.inventory.forEach((iRemoto, idx) => inventory[idx] && Object.assign(inventory[idx], iRemoto));
+          if (Array.isArray(remoto.salesLog)) salesLog.splice(0, salesLog.length, ...remoto.salesLog);
+          if (Array.isArray(remoto.purchasesLog)) purchasesLog.splice(0, purchasesLog.length, ...remoto.purchasesLog);
+          if (remoto.billiardConfig) {
+            billiardConfig = {
+              ...billiardConfig,
+              ...remoto.billiardConfig,
+              printers: { ...billiardConfig.printers, ...(remoto.billiardConfig.printers || {}) }
+            };
+          }
+          if (typeof remoto.totalMermaCost === 'number') totalMermaCost = remoto.totalMermaCost;
+          guardarCopiaEnPC();
+          renderAll();
+        });
+
+        dbMenu.ref('sportPlanet/menuCatalog').on('value', (snap) => {
+          const menuRemoto = snap.val();
+          if (Array.isArray(menuRemoto) && menuRemoto.length > 0) {
+            menuCatalog.splice(0, menuCatalog.length, ...menuRemoto);
+            guardarCopiaEnPC();
+            renderAll();
+          }
+        });
+      } catch (err) {
+        console.warn('Error conectando Firebase, usando respaldo local:', err);
+        setSyncBadge('● Modo Offline', false);
+      }
+    }
+
+    async function sincronizarNubeYRespaldo() {
+      const snapshotEstado = {
+        tables,
+        inventory,
+        menuCatalog,
+        salesLog,
+        purchasesLog,
+        billiardConfig,
+        totalMermaCost,
+        actualizadoEn: Date.now()
+      };
+
+      await guardarCopiaEnPC();
+
+      if (dbPrincipal) {
+        ignorarEcoRemoto = true;
+        try {
+          await dbPrincipal.ref('sportPlanet/estado').set(snapshotEstado);
+          const fecha = new Date().toISOString().split('T')[0];
+          await dbPrincipal.ref('sportPlanet/respaldosNube/' + fecha).set(snapshotEstado);
+        } catch (e) {
+          console.warn('No se pudo subir a nube en este instante:', e);
+        } finally {
+          setTimeout(() => { ignorarEcoRemoto = false; }, 250);
+        }
+      }
+    }
+
+    async function guardarCopiaEnPC() {
+      if (window.electronAPI && window.electronAPI.esEscritorio) {
+        await window.electronAPI.guardarRespaldoLocal({
+          tables,
+          inventory,
+          menuCatalog,
+          salesLog,
+          purchasesLog,
+          billiardConfig,
+          totalMermaCost
+        });
+      }
+    }
+
+    async function cargarCopiaDesdePC() {
+      if (window.electronAPI && window.electronAPI.esEscritorio) {
+        const respaldo = await window.electronAPI.leerRespaldoLocal();
+        if (respaldo && respaldo.datos) {
+          const d = respaldo.datos;
+          if (Array.isArray(d.tables)) d.tables.forEach((t, i) => tables[i] && Object.assign(tables[i], t));
+          if (Array.isArray(d.inventory)) d.inventory.forEach((inv, i) => inventory[i] && Object.assign(inventory[i], inv));
+          if (Array.isArray(d.menuCatalog) && d.menuCatalog.length > 0) menuCatalog.splice(0, menuCatalog.length, ...d.menuCatalog);
+          if (Array.isArray(d.salesLog)) salesLog.splice(0, salesLog.length, ...d.salesLog);
+          if (Array.isArray(d.purchasesLog)) purchasesLog.splice(0, purchasesLog.length, ...d.purchasesLog);
+          if (d.billiardConfig) {
+            billiardConfig = {
+              ...billiardConfig,
+              ...d.billiardConfig,
+              printers: { ...billiardConfig.printers, ...(d.billiardConfig.printers || {}) }
+            };
+          }
+          if (typeof d.totalMermaCost === 'number') totalMermaCost = d.totalMermaCost;
+          showToast('Respaldo local de PC cargado', 'gold');
+        }
+      }
+    }
+
+    async function printActiveTicket(station = 'Caja') {
+      const area = document.getElementById('print-ticket-area');
+      const deviceName = billiardConfig.printers?.[station] || '';
+      if (window.electronAPI && window.electronAPI.esEscritorio && area) {
+        const htmlTicket = '<html><body style="font-family:monospace;font-size:11px;width:80mm;padding:6px;">' + area.innerHTML + '</body></html>';
+        const res = await window.electronAPI.imprimirSilencioso({ htmlTicket, deviceName });
+        if (res && res.success) {
+          showToast('Ticket enviado a ' + station, 'green');
+          return;
+        }
+      }
+      window.print();
+    }
+
+    function formatMoney(val) {
+      return '$' + Number(val || 0).toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function formatTime(sec) {
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = sec % 60;
+      return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+    }
+
+    function calcBilliardCost(sec) {
+      if (sec <= 0) return 0;
+      const rate = billiardConfig.hourlyRate;
+      if (billiardConfig.mode === '15') return Math.ceil(sec / 900) * (rate / 4);
+      if (billiardConfig.mode === '30') return Math.ceil(sec / 1800) * (rate / 2);
+      return (sec / 3600) * rate;
+    }
+
+    function getTableFinancials(table) {
+      let foodSubtotal = 0;
+      let cogs = 0;
+      table.orders.forEach(o => {
+        const prod = menuCatalog.find(p => p.id === o.prodId);
+        if (prod) {
+          foodSubtotal += prod.price * o.qty;
+          if (Array.isArray(prod.recipe)) {
+            prod.recipe.forEach(r => {
+              const inv = inventory.find(i => i.id === r.invId);
+              if (inv) cogs += inv.cost * r.qty * o.qty;
+            });
+          }
+        }
+      });
+
+      const billiardCost = table.zone === 'billiard' ? calcBilliardCost(table.elapsedSec) : 0;
+      const rawSum = foodSubtotal + billiardCost;
+      const discountAmt = rawSum * ((table.discountPct || 0) / 100);
+      const grandTotal = Math.max(0, rawSum - discountAmt);
+
+      return { foodSubtotal, billiardCost, discountAmt, grandTotal, cogs };
+    }
+
+    function executeSwitchMainView(viewName) {
+      ['tables', 'pos', 'inventory', 'purchases', 'reports'].forEach(v => {
+        document.getElementById('view-' + v).classList.add('hidden');
+        const btn = document.getElementById('nav-' + v);
+        if (btn) {
+          btn.className = 'main-nav-btn sr-btn px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 text-slate-200 hover:bg-sp-card';
+        }
+      });
+      document.getElementById('view-' + viewName).classList.remove('hidden');
+      const activeBtn = document.getElementById('nav-' + viewName);
+      if (activeBtn) {
+        activeBtn.className = 'main-nav-btn sr-btn px-3 py-1.5 rounded-lg text-xs font-extrabold flex items-center gap-1.5 bg-sp-gold text-sp-dark shadow';
+      }
+      renderAll();
+    }
+
+    function switchMainView(viewName) {
+      const role = getCurrentRole();
+
+      if (role === 'Mesero' && viewName !== 'pos' && viewName !== 'tables') {
+        enforceRoleAccess('comandero_movil', () => executeSwitchMainView('pos'));
+        return;
+      }
+
+      if (viewName === 'inventory' && !enforceRoleAccess('inventario')) {
+        return;
+      }
+
+      if (viewName === 'inventory' && !isCurrentUserAdmin() && !inventoryUnlocked) {
+        openAuthPinModal(
+          'Ingresa la clave de supervisor o Admin para acceder a Inventario, Insumos y Productos.',
+          () => {
+            inventoryUnlocked = true;
+            executeSwitchMainView('inventory');
+          }
+        );
+        return;
+      }
+
+      executeSwitchMainView(viewName);
+    }
+
+    function setDeviceMode(mode) {
+      const shell = document.getElementById('app-shell');
+      const btnPc = document.getElementById('btn-device-pc');
+      const btnMob = document.getElementById('btn-device-mobile');
+      if (mode === 'mobile') {
+        shell.classList.add('max-w-[460px]', 'mx-auto', 'border-x-2', 'border-sp-gold', 'mobile-pos-mode');
+        btnMob.className = 'sr-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-blue-600 text-white flex items-center gap-1.5';
+        btnPc.className = 'sr-btn px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white flex items-center gap-1.5';
+        showToast('Modo Comandero Móvil (Mesero) activado');
+      } else {
+        shell.classList.remove('max-w-[460px]', 'mx-auto', 'border-x-2', 'border-sp-gold', 'mobile-pos-mode');
+        btnPc.className = 'sr-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-blue-600 text-white flex items-center gap-1.5';
+        btnMob.className = 'sr-btn px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white flex items-center gap-1.5';
+        showToast('Modo Caja Fija (Mostrador PC) activado');
+      }
+      renderAll();
+    }
+
+    function renderTablesMap() {
+      const bGrid = document.getElementById('brunswick-tables-grid');
+      const sGrid = document.getElementById('salon-tables-grid');
+      const barGrid = document.getElementById('barra-tables-grid');
+      bGrid.innerHTML = '';
+      sGrid.innerHTML = '';
+      barGrid.innerHTML = '';
+
+      let activeBilliardCount = 0;
+      let openAccountsCount = 0;
+      let runningRevenue = 0;
+
+      document.getElementById('map-rate-display').textContent = '$' + billiardConfig.hourlyRate + '/h';
+      const modeNames = { exact: 'Por minuto', '15': 'Bloques 15m', '30': 'Bloques 30m' };
+      document.getElementById('map-mode-display').textContent = modeNames[billiardConfig.mode];
+
+      tables.forEach(t => {
+        const fin = getTableFinancials(t);
+        const isOccupied = t.running || t.elapsedSec > 0 || t.orders.length > 0;
+        if (t.running) activeBilliardCount++;
+        if (isOccupied) {
+          openAccountsCount++;
+          runningRevenue += fin.grandTotal;
+        }
+
+        const totalItems = t.orders.reduce((a, b) => a + b.qty, 0);
+
+        if (t.zone === 'billiard') {
+  const statusBadge = t.running
+    ? '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-sp-gold text-sp-dark animate-pulse shrink-0">● EN JUEGO</span>'
+    : isOccupied
+      ? '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-sp-red text-white shrink-0">PAUSADA</span>'
+      : '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-black/50 text-emerald-300 shrink-0">LIBRE</span>';
+
+  const outerBorder = t.running ? 'border-sp-gold shadow-[0_0_16px_rgba(251,176,59,0.3)]' : 'border-amber-900/80';
+  const timerColor = t.running ? 'text-sp-gold' : 'text-white';
+  const btnStyle = t.running ? 'bg-sp-red text-white' : 'bg-sp-gold text-sp-dark';
+  const btnLabel = t.running ? '⏸ Pausar' : '▶ Iniciar';
+
+  bGrid.innerHTML +=
+    '<div onclick="openTableInPos(\'' + t.id + '\')" class="sr-btn cursor-pointer rounded-xl p-1.5 bg-[#3E2212] border-2 ' + outerBorder + ' relative overflow-hidden min-w-0">' +
+      '<div class="brunswick-card-felt brunswick-felt rounded-lg p-4 relative flex flex-col justify-between min-h-[175px] gap-2.5 min-w-0">' +
+        '<div class="flex flex-wrap items-center justify-between gap-1.5 z-10 px-0.5 min-w-0">' +
+          '<div class="flex items-center gap-2 min-w-0">' +
+            '<span class="w-6 h-6 shrink-0 rounded-full bg-white text-sp-dark font-display font-bold text-xs flex items-center justify-center shadow">' + t.id.replace('B', '') + '</span>' +
+            '<span class="font-display font-bold text-base sm:text-lg uppercase text-white drop-shadow truncate">' + t.name + '</span>' +
+          '</div>' +
+          statusBadge +
+        '</div>' +
+        '<div class="bg-black/60 rounded-lg px-3 py-2 border border-white/15 flex items-center justify-between gap-2 z-10 min-w-0">' +
+          '<div class="min-w-0">' +
+            '<span class="text-[9px] uppercase font-bold text-emerald-200 block">Tiempo</span>' +
+            '<span id="map-timer-' + t.id + '" class="brunswick-timer-txt font-mono font-extrabold text-base sm:text-xl ' + timerColor + ' block truncate">' + formatTime(t.elapsedSec) + '</span>' +
+          '</div>' +
+          '<button type="button" onclick="toggleBilliardFromMap(\'' + t.id + '\', event)" class="sr-btn shrink-0 px-3 py-1.5 rounded font-extrabold text-xs shadow ' + btnStyle + '">' + btnLabel + '</button>' +
+        '</div>' +
+        '<div class="flex items-center justify-between gap-2 text-xs font-bold z-10 px-0.5 pt-1.5 border-t border-white/20 min-w-0">' +
+          '<span class="text-emerald-100 truncate">' + totalItems + ' ítems</span>' +
+          '<span id="map-total-' + t.id + '" class="font-mono font-extrabold text-sm sm:text-base text-sp-gold whitespace-nowrap shrink-0">' + formatMoney(fin.grandTotal) + '</span>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+} else {
+  const target = t.zone === 'salon' ? sGrid : barGrid;
+  const cardClass = isOccupied ? 'bg-sp-card border-sp-gold shadow-lg' : 'bg-sp-dark border-sp-border hover:border-slate-500';
+  const dotClass = isOccupied ? 'bg-sp-gold animate-pulse' : 'bg-emerald-500';
+  const statusLabel = isOccupied ? totalItems + ' prod.' : 'Libre';
+  const amountClass = isOccupied ? 'text-sp-gold' : 'text-slate-400';
+
+  target.innerHTML +=
+    '<div onclick="openTableInPos(\'' + t.id + '\')" class="sr-btn cursor-pointer rounded-xl p-3.5 border-2 transition ' + cardClass + ' flex flex-col justify-between min-h-[105px] min-w-0 overflow-hidden">' +
+      '<div class="flex items-center justify-between gap-2 min-w-0">' +
+        '<span class="font-display font-bold text-sm sm:text-base uppercase text-white truncate">' + t.name + '</span>' +
+        '<span class="w-3 h-3 shrink-0 rounded-full ' + dotClass + '"></span>' +
+      '</div>' +
+      '<div class="mt-2.5 flex items-baseline justify-between gap-2 min-w-0">' +
+        '<span class="text-xs text-slate-300 truncate">' + statusLabel + '</span>' +
+        '<span class="font-mono font-extrabold text-sm sm:text-base whitespace-nowrap shrink-0 ' + amountClass + '">' + formatMoney(fin.grandTotal) + '</span>' +
+      '</div>' +
+    '</div>';
+}
+      });
+
+      const closedTotal = salesLog.reduce((a, b) => a + b.total, 0);
+      document.getElementById('kpi-billiard-active').textContent = activeBilliardCount + ' / 8';
+      document.getElementById('kpi-open-accounts').textContent = openAccountsCount;
+      document.getElementById('kpi-running-revenue').textContent = formatMoney(runningRevenue);
+      document.getElementById('kpi-closed-sales').textContent = formatMoney(closedTotal);
+    }
+
+    function toggleBilliardFromMap(tableId, event) {
+      event.stopPropagation();
+      const t = tables.find(x => x.id === tableId);
+      if (!t) return;
+      t.running = !t.running;
+      showToast(t.running ? t.name + ': Cronómetro iniciado' : t.name + ': Cronómetro pausado', t.running ? 'green' : 'gold');
+      sincronizarNubeYRespaldo();
+      renderAll();
+    }
+
+    function openTableInPos(tableId) {
+      selectedTableId = tableId;
+      const t = tables.find(x => x.id === tableId);
+      selectedOrderRowUid = t && t.orders.length > 0 ? t.orders[t.orders.length - 1].uid : null;
+      switchMainView('pos');
+    }
+
+    function selectMenuGroup(group) {
+      activeMenuGroup = group;
+      activeSubFamily = 'all';
+      document.querySelectorAll('.grp-btn').forEach(btn => {
+        btn.className = btn.dataset.group === group
+          ? 'grp-btn sr-btn bg-white border-2 border-sp-navy rounded-md py-1.5 px-1 flex flex-col items-center justify-center shadow min-w-0'
+          : 'grp-btn sr-btn bg-[#FED7AA] border border-amber-700/40 rounded-md py-1.5 px-1 flex flex-col items-center justify-center min-w-0';
+      });
+      renderPosProductsGrid();
+    }
+
+    function selectSubFamily(family) {
+      activeSubFamily = family;
+      renderPosProductsGrid();
+    }
+
+    function renderPosProductsGrid() {
+      const grid = document.getElementById('sr-products-grid');
+      if (!grid) return;
+      const filtered = menuCatalog.filter(item => {
+        const matchGroup = activeMenuGroup === 'all' || item.group === activeMenuGroup;
+        const matchFam = activeSubFamily === 'all' || item.family === activeSubFamily;
+        return matchGroup && matchFam;
+      });
+
+      grid.innerHTML = filtered.map(prod =>
+        '<button type="button" onclick="addProductToActiveTable(\'' + prod.id + '\')" class="sr-btn bg-white hover:bg-amber-50 border-2 border-slate-300 hover:border-sp-navy rounded-xl p-2 flex flex-col justify-between shadow-sm text-left min-h-[84px] min-w-0 overflow-hidden">' +
+          '<div class="w-full h-9 rounded-lg ' + prod.bg + ' flex items-center justify-between gap-1 px-2 min-w-0">' +
+            '<span class="text-lg shrink-0">' + prod.icon + '</span>' +
+            '<span class="text-[8px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-white/85 text-slate-800 truncate">' + prod.station + '</span>' +
+          '</div>' +
+          '<div class="mt-1 min-w-0">' +
+            '<p class="text-[11px] font-extrabold text-slate-900 leading-tight line-clamp-2 break-words">' + prod.name + '</p>' +
+            '<p class="font-mono font-extrabold text-xs text-emerald-700 mt-0.5 whitespace-nowrap">' + formatMoney(prod.price) + '</p>' +
+          '</div>' +
+        '</button>'
+      ).join('');
+    }
+
+    function addProductToActiveTable(prodId) {
+      const t = tables.find(x => x.id === selectedTableId);
+      if (!t) return;
+      const newUid = 'ord-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5);
+      t.orders.push({ uid: newUid, prodId, qty: 1, note: '', sent: true });
+      selectedOrderRowUid = newUid;
+      renderPosTicket();
+      renderOrderPopupModal();
+      sincronizarNubeYRespaldo();
+    }
+
+    function selectOrderRow(uid) {
+      selectedOrderRowUid = uid;
+      renderPosTicket();
+    }
+
+    function executeQtyChange(tableId, uid, delta) {
+      const t = tables.find(x => x.id === tableId);
+      if (!t) return;
+      const idx = t.orders.findIndex(o => o.uid === uid);
+      if (idx === -1) return;
+      t.orders[idx].qty += delta;
+      if (t.orders[idx].qty <= 0) {
+        t.orders.splice(idx, 1);
+        selectedOrderRowUid = t.orders.length > 0 ? t.orders[t.orders.length - 1].uid : null;
+      }
+      renderPosTicket();
+      renderOrderPopupModal();
+      sincronizarNubeYRespaldo();
+    }
+
+    function adjustSelectedRowQty(delta) {
+      const t = tables.find(x => x.id === selectedTableId);
+      if (!t || !selectedOrderRowUid) return;
+      const row = t.orders.find(o => o.uid === selectedOrderRowUid);
+      if (!row) return;
+      if (row.sent && delta < 0) {
+        openAuthPinModal(
+          'El producto ya está capturado. Ingresa la clave de supervisor o Admin para restar o eliminar.',
+          () => executeQtyChange(t.id, row.uid, delta)
+        );
+        return;
+      }
+      executeQtyChange(t.id, row.uid, delta);
+    }
+
+    function executeRemoveRow(tableId, uid) {
+      const t = tables.find(x => x.id === tableId);
+      if (!t) return;
+      t.orders = t.orders.filter(o => o.uid !== uid);
+      selectedOrderRowUid = t.orders.length > 0 ? t.orders[t.orders.length - 1].uid : null;
+      renderPosTicket();
+      renderOrderPopupModal();
+      sincronizarNubeYRespaldo();
+      showToast('Producto eliminado con autorización', 'gold');
+    }
+
+    function removeSelectedRow() {
+      if (!enforceRoleAccess('cancelar')) return;
+      const t = tables.find(x => x.id === selectedTableId);
+      if (!t || !selectedOrderRowUid) return;
+      const row = t.orders.find(o => o.uid === selectedOrderRowUid);
+      if (!row) return;
+      if (row.sent) {
+        openAuthPinModal(
+          'En cuanto se captura un producto no se puede eliminar sin clave de supervisor o Admin.',
+          () => executeRemoveRow(t.id, row.uid)
+        );
+        return;
+      }
+      executeRemoveRow(t.id, row.uid);
+    }
+
+    function executeClearTableOrders(tableId) {
+      const t = tables.find(x => x.id === tableId);
+      if (!t) return;
+      t.orders = [];
+      selectedOrderRowUid = null;
+      renderPosTicket();
+      renderOrderPopupModal();
+      sincronizarNubeYRespaldo();
+      showToast('Comanda de ' + t.name + ' eliminada con autorización', 'gold');
+    }
+
+    function clearCurrentTableOrders() {
+      if (!enforceRoleAccess('cancelar')) return;
+      const t = tables.find(x => x.id === selectedTableId);
+      if (!t || t.orders.length === 0) return;
+      const hasCapturedItems = t.orders.some(o => o.sent);
+      if (hasCapturedItems) {
+        openAuthPinModal(
+          'La comanda de ' + t.name + ' ya tiene productos capturados. Ingresa la clave de supervisor o Admin para eliminar todo.',
+          () => executeClearTableOrders(t.id)
+        );
+        return;
+      }
+      executeClearTableOrders(t.id);
+    }
+
+    function applyQuickModifier(modText) {
+      const t = tables.find(x => x.id === selectedTableId);
+      if (!t || !selectedOrderRowUid) {
+        showToast('Selecciona primero un producto en la tabla blanca', 'red');
+        return;
+      }
+      const row = t.orders.find(o => o.uid === selectedOrderRowUid);
+      if (row) {
+        row.note = modText;
+        renderPosTicket();
+        renderOrderPopupModal();
+        sincronizarNubeYRespaldo();
+        showToast('Nota agregada: ' + modText, 'green');
+      }
+    }
+
+    function openNoteModal() {
+      const t = tables.find(x => x.id === selectedTableId);
+      const row = t?.orders.find(o => o.uid === selectedOrderRowUid);
+      if (!row) {
+        showToast('Selecciona un producto de la comanda para escribir nota', 'red');
+        return;
+      }
+      const prod = menuCatalog.find(p => p.id === row.prodId);
+      document.getElementById('note-item-name').textContent = prod ? prod.name : 'Producto';
+      document.getElementById('note-input-field').value = row.note || '';
+      document.getElementById('note-modal').classList.remove('hidden');
+    }
+
+    function closeNoteModal() {
+      document.getElementById('note-modal').classList.add('hidden');
+    }
+
+    function saveNoteFromModal() {
+      const t = tables.find(x => x.id === selectedTableId);
+      const row = t?.orders.find(o => o.uid === selectedOrderRowUid);
+      if (row) {
+        row.note = document.getElementById('note-input-field').value.trim();
+        renderPosTicket();
+        renderOrderPopupModal();
+        sincronizarNubeYRespaldo();
+      }
+      closeNoteModal();
+    }
+
+    function changeGuestsCount() {
+      const t = tables.find(x => x.id === selectedTableId);
+      if (!t) return;
+      t.guests = t.guests >= 10 ? 1 : t.guests + 1;
+      renderPosTicket();
+      renderOrderPopupModal();
+      sincronizarNubeYRespaldo();
+    }
+
+    function toggleDiscountPrompt() {
+      if (!enforceRoleAccess('descuento')) return;
+      const t = tables.find(x => x.id === selectedTableId);
+      if (!t) return;
+      const steps = [0, 5, 10, 15, 20];
+      const nextIdx = (steps.indexOf(t.discountPct || 0) + 1) % steps.length;
+      t.discountPct = steps[nextIdx];
+      renderPosTicket();
+      renderOrderPopupModal();
+      sincronizarNubeYRespaldo();
+      showToast('Descuento aplicado: ' + t.discountPct + '%', 'gold');
+    }
+
+    function toggleSelectedBilliard() {
+      const t = tables.find(x => x.id === selectedTableId);
+      if (!t || t.zone !== 'billiard') return;
+      t.running = !t.running;
+      renderPosTicket();
+      sincronizarNubeYRespaldo();
+    }
+
+    function sendOrderToStations() {
+      const t = tables.find(x => x.id === selectedTableId);
+      if (!t) return;
+      if (!Array.isArray(t.orders) || t.orders.length === 0) {
+        showToast('No hay productos en la comanda de ' + t.name, 'red');
+        return;
+      }
+
+      t.orders.forEach(o => { o.sent = true; });
+      const comandaLines = t.orders.map(o => {
+        const p = menuCatalog.find(x => x.id === o.prodId);
+        if (!p) return '';
+        const noteLine = o.note ? '<div style="font-size:10px;font-style:italic;padding-left:6px;">** ' + o.note + '</div>' : '';
+        return '<div style="border-bottom:1px dotted #000;padding:4px 0;"><div style="display:flex;justify-content:space-between;font-weight:bold;"><span>' + o.qty + 'x ' + p.name + '</span><span>[' + p.station + ']</span></div>' + noteLine + '</div>';
+      }).join('');
+
+      const ticketArea = document.getElementById('print-ticket-area');
+      if (ticketArea) {
+        ticketArea.innerHTML =
+          '<div style="text-align:center;border-bottom:1px dashed #000;padding-bottom:6px;margin-bottom:6px;">' +
+            '<p style="font-weight:800;font-size:13px;margin:0;">COMANDA DE SERVICIO</p>' +
+            '<p style="font-weight:700;font-size:11px;margin:2px 0;">SPORT PLANET DELICIAS</p>' +
+            '<p style="font-size:10px;font-weight:700;margin:2px 0;">MESA: ' + t.name.toUpperCase() + ' • PERS: ' + t.guests + '</p>' +
+            '<p style="font-size:10px;margin:2px 0;">Hora: ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + '</p>' +
+          '</div>' +
+          '<div>' + comandaLines + '</div>' +
+          '<p style="text-align:center;border-top:1px dashed #000;padding-top:6px;margin-top:8px;font-size:10px;font-weight:700;">Barra / Cocina</p>';
+      }
+
+      renderPosTicket();
+      renderOrderPopupModal();
+      sincronizarNubeYRespaldo();
+      setTimeout(() => printActiveTicket('Caja'), 100);
+      showToast('Comanda de ' + t.name + ' enviada e impresa', 'green');
+    }
+
+    function openOrderPopupModal() {
+      renderOrderPopupModal();
+      document.getElementById('order-popup-modal').classList.remove('hidden');
+    }
+
+    function closeOrderPopupModal() {
+      document.getElementById('order-popup-modal').classList.add('hidden');
+    }
+
+    function renderOrderPopupModal() {
+      const modal = document.getElementById('order-popup-modal');
+      if (!modal || modal.classList.contains('hidden')) return;
+      const t = tables.find(x => x.id === selectedTableId);
+      if (!t) return;
+
+      const fin = getTableFinancials(t);
+      const totalQty = t.orders.reduce((acc, item) => acc + item.qty, 0);
+
+      document.getElementById('popup-order-table').textContent = t.name;
+      document.getElementById('popup-order-guests').textContent = t.guests;
+      document.getElementById('popup-order-count').textContent = totalQty;
+
+      const listEl = document.getElementById('popup-order-items');
+      if (t.orders.length === 0) {
+        listEl.innerHTML = '<div class="p-6 text-center text-slate-400">No hay productos agregados en este pedido todavía.</div>';
+      } else {
+        listEl.innerHTML = t.orders.map(o => {
+          const prod = menuCatalog.find(p => p.id === o.prodId);
+          if (!prod) return '';
+          const noteHtml = o.note ? '<p class="text-[11px] text-sky-300 italic mt-0.5">Nota: ' + o.note + '</p>' : '';
+          return (
+            '<div class="bg-sp-navy border border-sp-border rounded-xl p-3 flex items-center justify-between gap-3">' +
+              '<div class="min-w-0">' +
+                '<div class="flex items-center gap-2 flex-wrap">' +
+                  '<span class="font-mono font-extrabold text-sp-gold">' + o.qty + 'x</span>' +
+                  '<span class="font-bold text-white text-sm">' + prod.name + '</span>' +
+                  '<span class="px-1.5 py-0.5 rounded bg-emerald-900/80 text-emerald-300 text-[10px] font-bold">CAPTURADO</span>' +
+                '</div>' +
+                '<p class="text-[10px] text-slate-400 uppercase mt-0.5">Estación: ' + prod.station + '</p>' +
+                noteHtml +
+              '</div>' +
+              '<div class="text-right shrink-0">' +
+                '<div class="font-mono font-extrabold text-sm text-white">' + formatMoney(prod.price * o.qty) + '</div>' +
+                '<div class="font-mono text-[10px] text-slate-400">' + formatMoney(prod.price) + ' c/u</div>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      const bRow = document.getElementById('popup-order-billiard-row');
+      if (t.zone === 'billiard') {
+        bRow.classList.remove('hidden');
+        document.getElementById('popup-order-billiard').textContent = formatMoney(fin.billiardCost);
+      } else {
+        bRow.classList.add('hidden');
+      }
+
+      document.getElementById('popup-order-subtotal').textContent = formatMoney(fin.foodSubtotal);
+      document.getElementById('popup-order-discount').textContent = '-' + formatMoney(fin.discountAmt);
+      document.getElementById('popup-order-total').textContent = formatMoney(fin.grandTotal);
+    }
+
+    function syncAllSelects() {
+      const invHtml = inventory.map(i => `<option value="${i.id}" class="bg-sp-dark text-white">${i.name} (${i.unit})</option>`).join('');
+
+      const purSel = document.getElementById('pur-item-select');
+      if (purSel) {
+        const prev = purSel.value;
+        purSel.innerHTML = inventory.map(i => `<option value="${i.id}" class="bg-sp-dark text-white">${i.name} (Stock: ${i.stock} ${i.unit})</option>`).join('');
+        if (prev && inventory.some(i => i.id === prev)) purSel.value = prev;
+      }
+
+      const mermaSel = document.getElementById('merma-item-select');
+      if (mermaSel) {
+        const prev = mermaSel.value;
+        mermaSel.innerHTML = inventory.map(i => `<option value="${i.id}" class="bg-sp-dark text-white">${i.name} (Stock: ${i.stock} ${i.unit})</option>`).join('');
+        if (prev && inventory.some(i => i.id === prev)) mermaSel.value = prev;
+      }
+
+      const recInvSel = document.getElementById('rec-inv-select');
+      if (recInvSel) {
+        const prev = recInvSel.value;
+        recInvSel.innerHTML = invHtml;
+        if (prev && inventory.some(i => i.id === prev)) recInvSel.value = prev;
+      }
+
+      const newProdRecSel = document.getElementById('new-prod-recipe-inv');
+      if (newProdRecSel) {
+        const prev = newProdRecSel.value;
+        newProdRecSel.innerHTML = '<option value="" class="bg-sp-dark text-slate-300">-- Sin insumo por ahora --</option>' + invHtml;
+        if (prev) newProdRecSel.value = prev;
+      }
+
+      const recProdSel = document.getElementById('rec-product-select');
+      if (recProdSel) {
+        const prev = recProdSel.value;
+        recProdSel.innerHTML = menuCatalog.map(p => `<option value="${p.id}" class="bg-sp-dark text-white">${p.name} (${formatMoney(p.price)})</option>`).join('');
+        if (prev && menuCatalog.some(p => p.id === prev)) recProdSel.value = prev;
+      }
+    }
+
+    function openNewItemModal() {
+      const modal = document.getElementById('new-item-modal');
+      if (!modal) return;
+      document.getElementById('new-inv-name').value = '';
+      document.getElementById('new-inv-stock').value = '24';
+      document.getElementById('new-inv-min').value = '6';
+      document.getElementById('new-inv-cost').value = '15.00';
+      modal.classList.remove('hidden');
+      setTimeout(() => document.getElementById('new-inv-name')?.focus(), 50);
+    }
+
+    function closeNewItemModal() {
+      document.getElementById('new-item-modal')?.classList.add('hidden');
+    }
+
+    function saveNewInventoryItem() {
+      const name = (document.getElementById('new-inv-name')?.value || '').trim();
+      const cat = document.getElementById('new-inv-cat')?.value || 'Insumos';
+      const unit = document.getElementById('new-inv-unit')?.value || 'pzas';
+      const stock = Math.max(0, Number(document.getElementById('new-inv-stock')?.value) || 0);
+      const min = Math.max(0, Number(document.getElementById('new-inv-min')?.value) || 0);
+      const cost = Math.max(0, Number(document.getElementById('new-inv-cost')?.value) || 0);
+
+      if (!name) {
+        showToast('Escribe el nombre del insumo', 'red');
+        return;
+      }
+
+      const baseId = 'INV-' + String(inventory.length + 1).padStart(2, '0');
+      const newId = inventory.some(i => i.id === baseId) ? baseId + '-' + Date.now().toString().slice(-3) : baseId;
+      inventory.push({ id: newId, name, cat, stock, min, unit, cost });
+
+      closeNewItemModal();
+      syncAllSelects();
+      renderAll();
+      sincronizarNubeYRespaldo();
+      showToast('Insumo "' + name + '" guardado en almacén', 'green');
+    }
+
+    function openNewProductModal() {
+      const modal = document.getElementById('new-product-modal');
+      if (!modal) return;
+      syncAllSelects();
+      document.getElementById('new-prod-name').value = '';
+      document.getElementById('new-prod-price').value = '120';
+      document.getElementById('new-prod-icon').value = '🍽️';
+      document.getElementById('new-prod-recipe-qty').value = '1';
+      const recSel = document.getElementById('new-prod-recipe-inv');
+      if (recSel) recSel.value = '';
+      modal.classList.remove('hidden');
+      setTimeout(() => document.getElementById('new-prod-name')?.focus(), 50);
+    }
+
+    function closeNewProductModal() {
+      document.getElementById('new-product-modal')?.classList.add('hidden');
+    }
+
+    function saveNewMenuProduct() {
+      const name = (document.getElementById('new-prod-name')?.value || '').trim();
+      const price = Math.max(0, Number(document.getElementById('new-prod-price')?.value) || 0);
+      const icon = ((document.getElementById('new-prod-icon')?.value) || '🍽️').trim();
+      const group = document.getElementById('new-prod-group')?.value || 'snacks';
+      const family = document.getElementById('new-prod-family')?.value || 'botanas';
+      const station = document.getElementById('new-prod-station')?.value || 'Cocina';
+      const recInvId = document.getElementById('new-prod-recipe-inv')?.value || '';
+      const recQty = Math.max(0, Number(document.getElementById('new-prod-recipe-qty')?.value) || 0);
+
+      if (!name || price <= 0) {
+        showToast('Ingresa un nombre y un precio válido mayor a 0', 'red');
+        return;
+      }
+
+      const bgMap = { cervezas: 'bg-amber-100', drinks: 'bg-pink-100', snacks: 'bg-orange-100', promos: 'bg-amber-200' };
+      const recipe = recInvId && recQty > 0 ? [{ invId: recInvId, qty: recQty }] : [];
+      const newId = 'M' + (menuCatalog.length + 1) + '-' + Date.now().toString().slice(-3);
+
+      menuCatalog.push({ id: newId, name, price, group, family, station, icon, bg: bgMap[group] || 'bg-amber-100', recipe });
+      closeNewProductModal();
+      syncAllSelects();
+      renderAll();
+      sincronizarNubeYRespaldo();
+      showToast('Producto "' + name + '" agregado al menú', 'green');
+    }
+
+    function openRecipesModal() {
+      const modal = document.getElementById('recipes-modal');
+      if (!modal) return;
+      syncAllSelects();
+      modal.classList.remove('hidden');
+      renderRecipeEditor();
+    }
+
+    function closeRecipesModal() {
+      document.getElementById('recipes-modal')?.classList.add('hidden');
+    }
+
+    function renderRecipeEditor() {
+      syncAllSelects();
+      const prodId = document.getElementById('rec-product-select')?.value;
+      const listEl = document.getElementById('rec-items-list');
+      const costEl = document.getElementById('rec-cost-preview');
+      const prod = menuCatalog.find(p => p.id === prodId);
+      if (!prod || !listEl) return;
+      if (!Array.isArray(prod.recipe)) prod.recipe = [];
+
+      let totalRecipeCost = 0;
+      if (prod.recipe.length === 0) {
+        listEl.innerHTML = '<div class="p-4 text-center text-slate-400 bg-sp-dark rounded-xl border border-sp-border">Este producto aún no tiene insumos asignados. Selecciona uno arriba y pulsa <strong>+ Agregar</strong>.</div>';
+      } else {
+        listEl.innerHTML = prod.recipe.map((r, idx) => {
+          const inv = inventory.find(i => i.id === r.invId);
+          const invName = inv ? inv.name : r.invId;
+          const unit = inv ? inv.unit : '';
+          const lineCost = inv ? inv.cost * r.qty : 0;
+          totalRecipeCost += lineCost;
+
+          return (
+            '<div class="bg-sp-dark border border-sp-border rounded-xl px-3 py-2 flex items-center justify-between gap-2">' +
+              '<div class="min-w-0 flex-1">' +
+                '<div class="font-bold text-white truncate">' + invName + '</div>' +
+                '<div class="text-[10px] text-slate-400">Subtotal insumo: <span class="font-mono text-emerald-400">' + formatMoney(lineCost) + '</span></div>' +
+              '</div>' +
+              '<div class="flex items-center gap-1.5 shrink-0">' +
+                '<input type="number" step="0.1" min="0.01" value="' + r.qty + '" onchange="updateRecipeIngredientQty(' + idx + ', this.value)" class="w-20 px-2 py-1 rounded-lg bg-sp-card border border-sp-border font-mono font-bold text-sp-gold text-right text-xs">' +
+                '<span class="text-[11px] text-slate-300 w-10">' + unit + '</span>' +
+                '<button type="button" onclick="removeIngredientFromRecipe(' + idx + ')" class="px-2.5 py-1 rounded-lg bg-sp-red hover:bg-red-600 text-white font-bold text-[11px]">Quitar</button>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      if (costEl) {
+        const margin = prod.price - totalRecipeCost;
+        costEl.textContent = 'Total (' + prod.recipe.length + ' ins.): ' + formatMoney(totalRecipeCost) + ' • Margen: ' + formatMoney(margin);
+      }
+    }
+
+    function addIngredientToRecipe() {
+      const prodId = document.getElementById('rec-product-select').value;
+      const invId = document.getElementById('rec-inv-select').value;
+      const qtyInput = document.getElementById('rec-qty-input');
+      const qty = Math.max(0.01, Number(qtyInput.value) || 0);
+      const prod = menuCatalog.find(p => p.id === prodId);
+      if (!prod || !invId || qty <= 0) return;
+      if (!Array.isArray(prod.recipe)) prod.recipe = [];
+
+      const existing = prod.recipe.find(r => r.invId === invId);
+      if (existing) {
+        existing.qty = Number((existing.qty + qty).toFixed(3));
+      } else {
+        prod.recipe.push({ invId, qty });
+      }
+
+      qtyInput.value = '1';
+      renderRecipeEditor();
+      renderAll();
+      sincronizarNubeYRespaldo();
+      showToast('Insumo añadido a la receta de ' + prod.name, 'green');
+    }
+
+    function updateRecipeIngredientQty(index, newQtyVal) {
+      const prodId = document.getElementById('rec-product-select').value;
+      const prod = menuCatalog.find(p => p.id === prodId);
+      if (!prod || !Array.isArray(prod.recipe) || !prod.recipe[index]) return;
+      const parsed = Number(newQtyVal);
+      if (isNaN(parsed) || parsed <= 0) {
+        prod.recipe.splice(index, 1);
+      } else {
+        prod.recipe[index].qty = Number(parsed.toFixed(3));
+      }
+      renderRecipeEditor();
+      renderAll();
+      sincronizarNubeYRespaldo();
+    }
+
+    function removeIngredientFromRecipe(index) {
+      const prodId = document.getElementById('rec-product-select').value;
+      const prod = menuCatalog.find(p => p.id === prodId);
+      if (!prod || !Array.isArray(prod.recipe)) return;
+      prod.recipe.splice(index, 1);
+      renderRecipeEditor();
+      renderAll();
+      sincronizarNubeYRespaldo();
+      showToast('Insumo retirado de la receta', 'gold');
+    }
+
+    function renderPosTicket() {
+      const t = tables.find(x => x.id === selectedTableId) || tables[0];
+      const fin = getTableFinancials(t);
+
+      const titleEl = document.getElementById('pos-table-title');
+      if (titleEl) titleEl.textContent = t.name;
+
+      const guestsEl = document.getElementById('pos-guests-count');
+      if (guestsEl) guestsEl.textContent = t.guests;
+
+      const guestsBtnLbl = document.getElementById('btn-guests-lbl');
+      if (guestsBtnLbl) guestsBtnLbl.textContent = t.guests;
+
+      const srDiscPctLbl = document.getElementById('sr-disc-pct-lbl');
+      if (srDiscPctLbl) srDiscPctLbl.textContent = (t.discountPct || 0) + '%';
+
+      const miniBar = document.getElementById('pos-billiard-mini-bar');
+      const bRow = document.getElementById('sr-billiard-row');
+      if (t.zone === 'billiard') {
+        if (miniBar) miniBar.classList.remove('hidden');
+        if (bRow) bRow.classList.remove('hidden');
+        const clockEl = document.getElementById('pos-billiard-clock');
+        if (clockEl) clockEl.textContent = formatTime(t.elapsedSec);
+        const toggleBtn = document.getElementById('pos-billiard-toggle-btn');
+        if (toggleBtn) {
+          toggleBtn.textContent = t.running ? '⏸' : '▶';
+          toggleBtn.className = 'sr-btn px-1.5 py-0.5 rounded text-[11px] font-extrabold ' + (t.running ? 'bg-sp-red text-white' : 'bg-emerald-600 text-white');
+        }
+      } else {
+        if (miniBar) miniBar.classList.add('hidden');
+        if (bRow) bRow.classList.add('hidden');
+      }
+
+      const tbody = document.getElementById('sr-ticket-rows');
+      const selectedRow = t.orders.find(o => o.uid === selectedOrderRowUid);
+      const multEl = document.getElementById('pos-multiplier-display');
+      if (multEl) multEl.textContent = selectedRow ? selectedRow.qty.toFixed(2) : '1.00';
+
+      const selIndEl = document.getElementById('selected-row-indicator');
+      if (selIndEl) {
+        if (selectedRow) {
+          const p = menuCatalog.find(x => x.id === selectedRow.prodId);
+          selIndEl.textContent = 'Seleccionado: ' + (p ? p.name : '');
+        } else {
+          selIndEl.textContent = 'Ningún ítem seleccionado';
+        }
+      }
+
+      if (tbody) {
+        if (t.orders.length === 0) {
+          tbody.innerHTML = '<div class="p-6 text-center text-slate-400 text-xs">Toca los productos de la derecha para agregarlos a <strong>' + t.name + '</strong></div>';
+        } else {
+          tbody.innerHTML = t.orders.map(o => {
+            const p = menuCatalog.find(x => x.id === o.prodId);
+            if (!p) return '';
+            const isSel = o.uid === selectedOrderRowUid;
+            const rowBg = isSel ? 'bg-blue-600 text-white font-bold' : 'hover:bg-amber-50 text-slate-900';
+            const lockTag = o.sent ? ' <span class="text-[8px] px-1 rounded bg-slate-800 text-amber-300 font-bold">🔒</span>' : '';
+            const noteHtml = o.note ? '<div class="text-[10px] ' + (isSel ? 'text-amber-200' : 'text-blue-700') + ' italic truncate">• ' + o.note + '</div>' : '';
+
+            return (
+              '<div onclick="selectOrderRow(\'' + o.uid + '\')" class="grid grid-cols-12 gap-1 px-2 py-1.5 cursor-pointer items-center transition ' + rowBg + '">' +
+                '<div class="col-span-2 text-center font-mono font-bold whitespace-nowrap">' + o.qty + '</div>' +
+                '<div class="col-span-5 pr-1 min-w-0">' +
+                  '<div class="leading-tight break-words">' + p.name + lockTag + '</div>' +
+                  noteHtml +
+                '</div>' +
+                '<div class="col-span-2 text-right font-mono whitespace-nowrap">' + p.price.toFixed(2) + '</div>' +
+                '<div class="col-span-3 text-right font-mono font-extrabold whitespace-nowrap">' + (p.price * o.qty).toFixed(2) + '</div>' +
+              '</div>'
+            );
+          }).join('');
+        }
+      }
+
+      document.getElementById('sr-subtotal').textContent = formatMoney(fin.foodSubtotal);
+      document.getElementById('sr-billiard-time-lbl').textContent = formatTime(t.elapsedSec);
+      document.getElementById('sr-billiard-cost').textContent = formatMoney(fin.billiardCost);
+      document.getElementById('sr-discount-amt').textContent = '-' + formatMoney(fin.discountAmt);
+      document.getElementById('sr-grand-total').textContent = formatMoney(fin.grandTotal);
+    }
+
+    function openPreCheckPrint() {
+      openCheckoutModal();
+      setTimeout(() => printActiveTicket('Caja'), 250);
+    }
+
+    function updateCheckoutFinishButtonState(isBilliard) {
+      const btn = document.getElementById('chk-finalize-btn');
+      const badge = document.getElementById('chk-balls-status-badge');
+      if (!btn) return;
+
+      const canFinish = !isBilliard || billiardBallsVerified;
+      btn.disabled = !canFinish;
+
+      if (canFinish) {
+        btn.className = 'sr-btn w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs shadow-lg cursor-pointer';
+      } else {
+        btn.className = 'w-full py-3 rounded-xl bg-slate-700 text-slate-400 font-extrabold text-xs cursor-not-allowed opacity-75';
+      }
+
+      if (badge && isBilliard) {
+        badge.textContent = billiardBallsVerified ? 'Verificado' : 'Pendiente';
+        badge.className = billiardBallsVerified
+          ? 'px-2 py-0.5 rounded bg-emerald-900/80 text-emerald-300 font-bold text-[10px]'
+          : 'px-2 py-0.5 rounded bg-rose-900/80 text-rose-200 font-bold text-[10px]';
+      }
+    }
+
+    function onBallsReceiptChange() {
+      const chk = document.getElementById('chk-balls-complete');
+      const countEl = document.getElementById('chk-balls-count');
+      const noteEl = document.getElementById('chk-balls-note');
+      const count = Math.max(0, Math.min(16, Number(countEl?.value) || 0));
+
+      if (chk && chk.checked && count === 16) {
+        billiardBallsVerified = true;
+        if (noteEl && !noteEl.value.trim()) noteEl.value = 'Juego completo (16 bolas)';
+      } else if (chk && chk.checked && count < 16) {
+        billiardBallsVerified = false;
+        showToast('Si faltan bolas, indica el conteo exacto y pide autorización de supervisor', 'gold');
+      } else {
+        billiardBallsVerified = false;
+      }
+
+      updateCheckoutFinishButtonState(true);
+    }
+
+    function openCheckoutModal() {
+      const t = tables.find(x => x.id === selectedTableId);
+      const fin = getTableFinancials(t);
+      if (!t || fin.grandTotal <= 0) {
+        showToast('La cuenta está en $0.00', 'red');
+        return;
+      }
+      if (t.zone === 'billiard' && t.running) {
+        t.running = false;
+      }
+
+      const isBilliard = t.zone === 'billiard';
+      const ballsBox = document.getElementById('chk-balls-box');
+      const chk = document.getElementById('chk-balls-complete');
+      const countEl = document.getElementById('chk-balls-count');
+      const noteEl = document.getElementById('chk-balls-note');
+
+      if (ballsBox) {
+        if (isBilliard) {
+          ballsBox.classList.remove('hidden');
+          billiardBallsVerified = false;
+          if (chk) chk.checked = false;
+          if (countEl) countEl.value = '16';
+          if (noteEl) noteEl.value = '';
+        } else {
+          ballsBox.classList.add('hidden');
+          billiardBallsVerified = true;
+        }
+      }
+
+      updateCheckoutFinishButtonState(isBilliard);
+
+      checkoutTipPct = 0;
+      document.getElementById('chk-table-title').textContent = t.name;
+      document.getElementById('chk-split-input').value = 1;
+      document.getElementById('chk-cash-received').value = Math.ceil(fin.grandTotal / 50) * 50;
+      document.getElementById('checkout-modal').classList.remove('hidden');
+      recalcCheckout();
+    }
+
+    function closeCheckoutModal() {
+      document.getElementById('checkout-modal').classList.add('hidden');
+    }
+
+    function setCheckoutTip(pct) {
+      checkoutTipPct = pct;
+      document.querySelectorAll('.chk-tip-btn').forEach(b => {
+        b.className = Number(b.dataset.tip) === pct
+          ? 'chk-tip-btn px-2 py-0.5 rounded bg-sp-gold text-sp-dark font-bold'
+          : 'chk-tip-btn px-2 py-0.5 rounded bg-sp-card text-white';
+      });
+      recalcCheckout();
+    }
+
+    function selectCheckoutPay(method) {
+      checkoutPayMethod = method;
+      document.querySelectorAll('.chk-pay-btn').forEach(b => {
+        b.className = b.id === 'chk-pay-' + method
+          ? 'chk-pay-btn py-2 rounded-xl font-bold bg-sp-gold text-sp-dark'
+          : 'chk-pay-btn py-2 rounded-xl font-bold bg-sp-card text-white border border-sp-border';
+      });
+      document.getElementById('chk-cash-box').style.display = method === 'Efectivo' ? 'block' : 'none';
+    }
+
+    function recalcCheckout() {
+      const t = tables.find(x => x.id === selectedTableId);
+      const fin = getTableFinancials(t);
+      const tipAmt = fin.grandTotal * (checkoutTipPct / 100);
+      const totalWithTip = fin.grandTotal + tipAmt;
+      const splitCount = Math.max(1, Number(document.getElementById('chk-split-input').value) || 1);
+      const received = Number(document.getElementById('chk-cash-received').value) || 0;
+      const changeDue = Math.max(0, received - totalWithTip);
+
+      document.getElementById('chk-subtotal').textContent = formatMoney(fin.grandTotal);
+      document.getElementById('chk-grand-total').textContent = formatMoney(totalWithTip);
+      document.getElementById('chk-change-due').textContent = formatMoney(changeDue);
+
+      const splitRow = document.getElementById('chk-split-result');
+      if (splitCount > 1) {
+        splitRow.classList.remove('hidden');
+        document.getElementById('chk-per-person').textContent = formatMoney(totalWithTip / splitCount) + ' c/u';
+      } else {
+        splitRow.classList.add('hidden');
+      }
+
+      const itemsLines = t.orders.map(o => {
+        const p = menuCatalog.find(x => x.id === o.prodId);
+        return '<div class="flex justify-between"><span>' + o.qty + 'x ' + p.name + '</span><span>' + formatMoney(p.price * o.qty) + '</span></div>';
+      }).join('');
+
+      const billiardLine = fin.billiardCost > 0
+        ? '<div class="flex justify-between font-bold"><span>Renta Billar (' + formatTime(t.elapsedSec) + ')</span><span>' + formatMoney(fin.billiardCost) + '</span></div>'
+        : '';
+
+      const discLine = fin.discountAmt > 0
+        ? '<div class="flex justify-between"><span>DESCUENTO:</span><span>-' + formatMoney(fin.discountAmt) + '</span></div>'
+        : '';
+
+      const cashLine = checkoutPayMethod === 'Efectivo'
+        ? '<span>Cambio: ' + formatMoney(changeDue) + '</span>'
+        : '';
+
+      document.getElementById('print-ticket-area').innerHTML =
+        '<div class="text-center border-b border-dashed border-black pb-2 mb-2">' +
+          '<p class="font-extrabold text-sm">SPORT PLANET DELICIAS</p>' +
+          '<p class="text-[9px] font-bold">BILLAR • PANTALLAS GIGANTES • SNACKS Y DRINKS</p>' +
+          '<p class="text-[10px]">Blvd. Gómez Morin 406 Ote., Delicias, Chih.</p>' +
+          '<p class="text-[10px]">Tel: 639 123 5256 • 6:00 PM - 2:00 AM</p>' +
+          '<p class="text-[10px] mt-1 font-bold">CUENTA: ' + t.name.toUpperCase() + ' • ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + '</p>' +
+        '</div>' +
+        '<div class="space-y-1 border-b border-dashed border-black pb-2 mb-2">' + billiardLine + itemsLines + '</div>' +
+        '<div class="space-y-0.5 text-right">' +
+          '<div class="flex justify-between"><span>SUBTOTAL:</span><span>' + formatMoney(fin.foodSubtotal + fin.billiardCost) + '</span></div>' +
+          discLine +
+          '<div class="flex justify-between"><span>PROPINA (' + checkoutTipPct + '%):</span><span>' + formatMoney(tipAmt) + '</span></div>' +
+          '<div class="flex justify-between font-extrabold text-xs border-t border-black pt-1"><span>TOTAL MXN:</span><span>' + formatMoney(totalWithTip) + '</span></div>' +
+          '<div class="flex justify-between text-[10px] pt-1"><span>Pago: ' + checkoutPayMethod + '</span>' + cashLine + '</div>' +
+        '</div>' +
+        '<p class="text-center border-t border-dashed border-black pt-2 mt-2 text-[10px] font-bold">¡Gracias por tu visita!<br/>Sport Planet Delicias 🎱🍻</p>';
+    }
+
+    function finalizeTableCheckout() {
+      const t = tables.find(x => x.id === selectedTableId);
+      if (!t) return;
+      const fin = getTableFinancials(t);
+      const tipAmt = fin.grandTotal * (checkoutTipPct / 100);
+      const totalPaid = fin.grandTotal + tipAmt;
+
+      recalcCheckout();
+      printActiveTicket('Caja');
+
+      t.orders.forEach(o => {
+        const prod = menuCatalog.find(p => p.id === o.prodId);
+        if (prod && Array.isArray(prod.recipe)) {
+          prod.recipe.forEach(r => {
+            const inv = inventory.find(i => i.id === r.invId);
+            if (inv) inv.stock = Math.max(0, Number((inv.stock - r.qty * o.qty).toFixed(3)));
+          });
+        }
+      });
+
+      salesLog.unshift({
+        folio: 'SP-' + String(salesLog.length + 101),
+        table: t.name,
+        method: checkoutPayMethod,
+        total: totalPaid,
+        billiardPart: fin.billiardCost,
+        cogs: fin.cogs,
+        profit: totalPaid - fin.cogs
+      });
+
+      t.running = false;
+      t.elapsedSec = 0;
+      t.orders = [];
+      t.discountPct = 0;
+      selectedOrderRowUid = null;
+
+      closeCheckoutModal();
+      sincronizarNubeYRespaldo();
+      showToast('Cuenta de ' + t.name + ' cobrada (' + formatMoney(totalPaid) + ') y ticket enviado', 'green');
+      switchMainView('tables');
+    }
+
+    function renderInventory() {
+      const search = (document.getElementById('inv-search-input')?.value || '').toLowerCase();
+      const cat = document.getElementById('inv-cat-select')?.value || 'all';
+      const tbody = document.getElementById('inventory-tbody');
+      if (!tbody) return;
+
+      let totalStockValue = 0;
+      let lowStockCount = 0;
+
+      inventory.forEach(item => {
+        totalStockValue += item.stock * item.cost;
+        if (item.stock <= item.min) lowStockCount++;
+      });
+
+      document.getElementById('inv-kpi-value').textContent = formatMoney(totalStockValue);
+      document.getElementById('inv-kpi-low').textContent = lowStockCount + ' Insumos';
+      document.getElementById('inv-kpi-merma').textContent = formatMoney(totalMermaCost);
+
+      const badge = document.getElementById('badge-low-stock');
+      if (lowStockCount > 0) {
+        badge.textContent = lowStockCount;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+
+      const filtered = inventory.filter(i => {
+        const matchSearch = i.name.toLowerCase().includes(search) || i.id.toLowerCase().includes(search);
+        const matchCat = cat === 'all' || i.cat === cat;
+        return matchSearch && matchCat;
+      });
+
+      tbody.innerHTML = filtered.map(i => {
+        const isLow = i.stock <= i.min;
+        return (
+          '<tr class="hover:bg-sp-card/60">' +
+            '<td class="p-3 font-mono text-slate-400">' + i.id + '</td>' +
+            '<td class="p-3 font-bold text-white">' + i.name + '</td>' +
+            '<td class="p-3 text-slate-300">' + i.cat + '</td>' +
+            '<td class="p-3 font-mono font-extrabold ' + (isLow ? 'text-sp-red' : 'text-emerald-400') + '">' + i.stock + ' ' + i.unit + '</td>' +
+            '<td class="p-3 font-mono text-slate-400">' + i.min + ' ' + i.unit + '</td>' +
+            '<td class="p-3 font-mono text-slate-200">' + formatMoney(i.cost) + '</td>' +
+            '<td class="p-3 font-mono font-bold text-white">' + formatMoney(i.stock * i.cost) + '</td>' +
+            '<td class="p-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ' + (isLow ? 'bg-sp-red text-white' : 'bg-emerald-900/70 text-emerald-300') + '">' + (isLow ? 'STOCK CRÍTICO' : 'ÓPTIMO') + '</span></td>' +
+          '</tr>'
+        );
+      }).join('');
+    }
+
+    function submitPurchase() {
+      const supplier = document.getElementById('pur-supplier-select').value;
+      const itemId = document.getElementById('pur-item-select').value;
+      const qty = Math.max(1, Number(document.getElementById('pur-qty-input').value) || 0);
+      const unitCost = Math.max(0, Number(document.getElementById('pur-cost-input').value) || 0);
+      const payment = document.getElementById('pur-pay-select').value;
+
+      const inv = inventory.find(i => i.id === itemId);
+      if (!inv) return;
+
+      const prevValue = inv.stock * inv.cost;
+      const addedValue = qty * unitCost;
+      inv.stock += qty;
+      inv.cost = Number(((prevValue + addedValue) / inv.stock).toFixed(2));
+
+      purchasesLog.unshift({
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        supplier,
+        itemName: inv.name,
+        qty: qty + ' ' + inv.unit,
+        total: addedValue,
+        payment
+      });
+
+      sincronizarNubeYRespaldo();
+      showToast('Compra registrada: +' + qty + ' ' + inv.unit + ' de ' + inv.name, 'green');
+      renderAll();
+    }
+
+    function renderPurchases() {
+      const tbody = document.getElementById('purchases-tbody');
+      if (!tbody) return;
+      tbody.innerHTML = purchasesLog.map(p =>
+        '<tr>' +
+          '<td class="p-3 font-mono text-slate-400">' + p.time + '</td>' +
+          '<td class="p-3 font-bold text-white">' + p.supplier + '</td>' +
+          '<td class="p-3 text-slate-200">' + p.itemName + '</td>' +
+          '<td class="p-3 font-mono font-bold text-sp-gold">' + p.qty + '</td>' +
+          '<td class="p-3 font-mono font-bold text-white">' + formatMoney(p.total) + '</td>' +
+          '<td class="p-3 uppercase text-[10px] font-extrabold ' + (p.payment === 'caja' ? 'text-rose-400' : 'text-blue-400') + '">' + p.payment + '</td>' +
+        '</tr>'
+      ).join('');
+    }
+
+    function openMermaModal() {
+      openAuthPinModal(
+        'Ingresa la clave de supervisor o Admin para registrar una Merma o Cortesía.',
+        () => {
+          syncAllSelects();
+          const qtyInput = document.getElementById('merma-qty-input');
+          if (qtyInput) qtyInput.value = '1';
+          document.getElementById('merma-modal').classList.remove('hidden');
+        }
+      );
+    }
+
+    function closeMermaModal() {
+      document.getElementById('merma-modal').classList.add('hidden');
+    }
+
+    function confirmMerma() {
+      const itemId = document.getElementById('merma-item-select').value;
+      const qty = Math.max(1, Number(document.getElementById('merma-qty-input').value) || 0);
+      const inv = inventory.find(i => i.id === itemId);
+      if (!inv) return;
+
+      const deducted = Math.min(inv.stock, qty);
+      inv.stock -= deducted;
+      totalMermaCost += deducted * inv.cost;
+
+      closeMermaModal();
+      sincronizarNubeYRespaldo();
+      showToast('Merma registrada: -' + deducted + ' ' + inv.unit + ' de ' + inv.name, 'red');
+      renderAll();
+    }
+
+    function renderReports() {
+      const initialFund = 2000;
+      const totalSales = salesLog.reduce((a, b) => a + b.total, 0);
+      const totalCogs = salesLog.reduce((a, b) => a + b.cogs, 0) + totalMermaCost;
+      const cashSales = salesLog.filter(s => s.method === 'Efectivo').reduce((a, b) => a + b.total, 0);
+      const electronicSales = salesLog.filter(s => s.method !== 'Efectivo').reduce((a, b) => a + b.total, 0);
+      const billiardIncome = salesLog.reduce((a, b) => a + b.billiardPart, 0);
+      const cashPurchases = purchasesLog.filter(p => p.payment === 'caja').reduce((a, b) => a + b.total, 0);
+
+      document.getElementById('rep-total-sales').textContent = formatMoney(totalSales);
+      document.getElementById('rep-total-cogs').textContent = formatMoney(totalCogs);
+      document.getElementById('rep-gross-profit').textContent = formatMoney(totalSales - totalCogs);
+      document.getElementById('rep-cash-in').textContent = formatMoney(cashSales);
+      document.getElementById('rep-electronic-in').textContent = formatMoney(electronicSales);
+      document.getElementById('rep-billiard-in').textContent = formatMoney(billiardIncome);
+      document.getElementById('rep-cash-out').textContent = '-' + formatMoney(cashPurchases);
+      document.getElementById('rep-expected-cash').textContent = formatMoney(initialFund + cashSales - cashPurchases);
+
+      const tbody = document.getElementById('reports-tickets-tbody');
+      if (salesLog.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" class="p-4 text-center text-slate-500">Aún no se han cobrado cuentas en este turno.</td></tr>';
+      } else {
+        tbody.innerHTML = salesLog.map(s =>
+          '<tr>' +
+            '<td class="p-2.5 font-mono text-slate-400">' + s.folio + '</td>' +
+            '<td class="p-2.5 font-bold text-white">' + s.table + '</td>' +
+            '<td class="p-2.5 text-slate-300">' + s.method + '</td>' +
+            '<td class="p-2.5 font-mono font-bold text-emerald-400">' + formatMoney(s.total) + '</td>' +
+            '<td class="p-2.5 font-mono font-bold text-sp-gold">' + formatMoney(s.profit) + '</td>' +
+          '</tr>'
+        ).join('');
+      }
+    }
+
+    function printShiftZReport() {
+      const totalSales = salesLog.reduce((a, b) => a + b.total, 0);
+      const cashSales = salesLog.filter(s => s.method === 'Efectivo').reduce((a, b) => a + b.total, 0);
+      const cashPurchases = purchasesLog.filter(p => p.payment === 'caja').reduce((a, b) => a + b.total, 0);
+      document.getElementById('print-ticket-area').innerHTML =
+        '<div class="text-center border-b border-dashed border-black pb-2 mb-2">' +
+          '<p class="font-extrabold text-sm">CORTE DE CAJA Z</p>' +
+          '<p class="font-bold">SPORT PLANET DELICIAS</p>' +
+          '<p class="text-[10px]">' + new Date().toLocaleString('es-MX') + '</p>' +
+        '</div>' +
+        '<div class="space-y-1 text-xs">' +
+          '<div class="flex justify-between"><span>Fondo Inicial:</span><span>$2,000.00</span></div>' +
+          '<div class="flex justify-between"><span>Ventas Totales:</span><span>' + formatMoney(totalSales) + '</span></div>' +
+          '<div class="flex justify-between"><span>Ventas Efectivo:</span><span>' + formatMoney(cashSales) + '</span></div>' +
+          '<div class="flex justify-between"><span>Compras de Caja:</span><span>-' + formatMoney(cashPurchases) + '</span></div>' +
+          '<div class="flex justify-between font-bold border-t border-black pt-1"><span>EFECTIVO EN CAJA:</span><span>' + formatMoney(2000 + cashSales - cashPurchases) + '</span></div>' +
+        '</div>';
+      printActiveTicket('Caja');
+    }
+
+    function openConfigModal() {
+      document.getElementById('cfg-rate-input').value = billiardConfig.hourlyRate;
+      document.getElementById('cfg-mode-select').value = billiardConfig.mode;
+      document.getElementById('cfg-printer-caja').value = billiardConfig.printers?.Caja || '';
+      document.getElementById('cfg-printer-barra').value = billiardConfig.printers?.Barra || '';
+      document.getElementById('cfg-printer-cocina').value = billiardConfig.printers?.Cocina || '';
+      document.getElementById('config-modal').classList.remove('hidden');
+    }
+
+    function closeConfigModal() {
+      document.getElementById('config-modal').classList.add('hidden');
+    }
+
+    function saveBilliardConfig() {
+      billiardConfig.hourlyRate = Math.max(0, Number(document.getElementById('cfg-rate-input').value) || 120);
+      billiardConfig.mode = document.getElementById('cfg-mode-select').value;
+      billiardConfig.printers = {
+        Caja: document.getElementById('cfg-printer-caja').value.trim(),
+        Barra: document.getElementById('cfg-printer-barra').value.trim(),
+        Cocina: document.getElementById('cfg-printer-cocina').value.trim()
+      };
+      closeConfigModal();
+      sincronizarNubeYRespaldo();
+      renderAll();
+      showToast('Configuración guardada (Tarifa: $' + billiardConfig.hourlyRate + '/h)', 'gold');
+    }
+
+    function renderAll() {
+      syncAllSelects();
+      renderTablesMap();
+      renderPosProductsGrid();
+      renderPosTicket();
+      renderOrderPopupModal();
+      renderInventory();
+      renderPurchases();
+      renderReports();
+      applyRoleRestrictionsToUI();
+    }
+
+    setInterval(() => {
+      const clockEl = document.getElementById('live-clock');
+      if (clockEl) clockEl.textContent = new Date().toLocaleTimeString('es-MX', { hour12: false });
+
+      let anyRunning = false;
+      tables.forEach(t => {
+        if (t.running) {
+          t.elapsedSec++;
+          anyRunning = true;
+          const timerEl = document.getElementById('map-timer-' + t.id);
+          const totalEl = document.getElementById('map-total-' + t.id);
+          if (timerEl) timerEl.textContent = formatTime(t.elapsedSec);
+          if (totalEl) totalEl.textContent = formatMoney(getTableFinancials(t).grandTotal);
+        }
+      });
+
+      if (anyRunning) {
+        const activeT = tables.find(x => x.id === selectedTableId);
+        if (activeT && activeT.zone === 'billiard') {
+          renderPosTicket();
+          renderOrderPopupModal();
+        }
+      }
+    }, 1000);
+
+    function getDefaultSystemUsers() {
+      return [
+        { id: 'USR-1', name: 'Supervisor Principal', role: 'Admin', pass: '1234', active: true },
+        { id: 'USR-2', name: 'Caja 1', role: 'Cajero', pass: '160', active: true },
+        { id: 'USR-3', name: 'Mesero Salón', role: 'Mesero', pass: '150', active: true }
+      ];
+    }
+
+    function loadSystemUsersFromStorage() {
+      try {
+        const raw = localStorage.getItem(USERS_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : null;
+        systemUsers = Array.isArray(parsed) && parsed.length > 0 ? parsed : getDefaultSystemUsers();
+      } catch (e) {
+        systemUsers = getDefaultSystemUsers();
+      }
+    }
+
+    function saveSystemUsersToStorage() {
+      try {
+        localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(systemUsers));
+      } catch (e) {
+        console.warn('No se pudieron guardar los usuarios:', e);
+      }
+      sincronizarNubeYRespaldo();
+    }
+
+    function populateLoginUserSelect() {
+      const select = document.getElementById('login-user-select');
+      if (!select) return;
+      const activeUsers = systemUsers.filter(u => u.active);
+      select.innerHTML = activeUsers.map(u => `<option value="${u.id}">${u.name} (${u.role})</option>`).join('');
+      if (currentUser && activeUsers.some(u => u.id === currentUser.id)) {
+        select.value = currentUser.id;
+      }
+    }
+
+    function openLoginModal() {
+      populateLoginUserSelect();
+      const passInput = document.getElementById('login-user-pass');
+      const errorMsg = document.getElementById('login-error-msg');
+      if (passInput) passInput.value = '';
+      if (errorMsg) {
+        errorMsg.textContent = '';
+        errorMsg.classList.add('hidden');
+      }
+      document.getElementById('login-modal')?.classList.remove('hidden');
+      setTimeout(() => passInput?.focus(), 50);
+    }
+
+    function closeLoginModal() {
+      document.getElementById('login-modal')?.classList.add('hidden');
+    }
+
+    function submitUserLogin(event) {
+      if (event) event.preventDefault();
+      const select = document.getElementById('login-user-select');
+      const passInput = document.getElementById('login-user-pass');
+      const errorMsg = document.getElementById('login-error-msg');
+      const userId = select ? select.value : '';
+      const pass = passInput ? passInput.value.trim() : '';
+
+      const found = systemUsers.find(u => u.id === userId && u.active);
+      if (!found || String(found.pass) !== pass) {
+        if (errorMsg) {
+          errorMsg.textContent = 'Usuario o contraseña incorrectos.';
+          errorMsg.classList.remove('hidden');
+        }
+        showToast('Usuario o contraseña incorrectos', 'red');
+        return;
+      }
+
+      if (errorMsg) {
+        errorMsg.textContent = '';
+        errorMsg.classList.add('hidden');
+      }
+
+      currentUser = found;
+      inventoryUnlocked = false;
+      updateActiveUserHeader();
+      closeLoginModal();
+
+      if (getCurrentRole() === 'Mesero') {
+        const posEl = document.getElementById('view-pos');
+        const tablesEl = document.getElementById('view-tables');
+        const onAllowed = (posEl && !posEl.classList.contains('hidden')) || (tablesEl && !tablesEl.classList.contains('hidden'));
+        if (!onAllowed) {
+          executeSwitchMainView('pos');
+        } else {
+          applyRoleRestrictionsToUI();
+        }
+      } else {
+        applyRoleRestrictionsToUI();
+      }
+
+      showToast(`Bienvenido, ${found.name} (${found.role})`, 'green');
+    }
+
+    function updateActiveUserHeader() {
+      const badge = document.getElementById('active-user-badge');
+      if (!badge) return;
+      badge.textContent = currentUser ? `Usuario: ${currentUser.name} • ${currentUser.role}` : 'Usuario: Sin sesión';
+    }
+
+    function openUsersModal() {
+      if (!enforceRoleAccess('usuarios')) return;
+      const showModal = () => {
+        editingUserId = null;
+        const modal = document.getElementById('users-modal');
+        if (!modal) return;
+        document.getElementById('new-user-name').value = '';
+        document.getElementById('new-user-role').value = 'Mesero';
+        document.getElementById('new-user-pass').value = '';
+        renderUsersList();
+        modal.classList.remove('hidden');
+        setTimeout(() => document.getElementById('new-user-name')?.focus(), 50);
+      };
+
+      openAuthPinModal(
+        'Ingresa la clave de supervisor o Admin para administrar usuarios y contraseñas.',
+        showModal
+      );
+    }
+
+    function closeUsersModal() {
+      editingUserId = null;
+      document.getElementById('users-modal')?.classList.add('hidden');
+    }
+
+    function startEditSystemUser(userId) {
+      const u = systemUsers.find(x => x.id === userId);
+      if (!u) return;
+      editingUserId = u.id;
+      document.getElementById('new-user-name').value = u.name;
+      document.getElementById('new-user-role').value = u.role;
+      document.getElementById('new-user-pass').value = String(u.pass);
+      document.getElementById('new-user-name')?.focus();
+    }
+
+    function createSystemUser() {
+      const nameEl = document.getElementById('new-user-name');
+      const roleEl = document.getElementById('new-user-role');
+      const passEl = document.getElementById('new-user-pass');
+      const name = (nameEl?.value || '').trim();
+      const role = roleEl?.value || 'Mesero';
+      const pass = (passEl?.value || '').trim();
+
+      if (!name || pass.length < 3) {
+        showToast('Escribe nombre y contraseña de al menos 3 caracteres', 'red');
+        return;
+      }
+
+      if (editingUserId) {
+        const u = systemUsers.find(x => x.id === editingUserId);
+        if (u) {
+          u.name = name;
+          u.role = role;
+          u.pass = pass;
+          if (currentUser && currentUser.id === u.id) currentUser = u;
+        }
+        editingUserId = null;
+        showToast('Usuario actualizado', 'green');
+      } else {
+        systemUsers.push({ id: 'USR-' + Date.now().toString().slice(-4), name, role, pass, active: true });
+        showToast('Usuario guardado', 'green');
+      }
+
+      saveSystemUsersToStorage();
+      if (nameEl) nameEl.value = '';
+      if (passEl) passEl.value = '';
+      renderUsersList();
+      populateLoginUserSelect();
+      updateActiveUserHeader();
+    }
+
+    function toggleUserActive(userId) {
+      const u = systemUsers.find(x => x.id === userId);
+      if (!u) return;
+      const activeCount = systemUsers.filter(x => x.active).length;
+      if (u.active && activeCount <= 1) {
+        showToast('Debe quedar al menos un usuario activo', 'red');
+        return;
+      }
+      u.active = !u.active;
+      saveSystemUsersToStorage();
+      renderUsersList();
+      populateLoginUserSelect();
+    }
+
+    function deleteSystemUser(userId) {
+      if (systemUsers.length <= 1) {
+        showToast('Debe quedar al menos un usuario registrado', 'red');
+        return;
+      }
+      systemUsers = systemUsers.filter(x => x.id !== userId);
+      saveSystemUsersToStorage();
+      renderUsersList();
+      populateLoginUserSelect();
+      showToast('Usuario eliminado', 'gold');
+    }
+
+    function renderUsersList() {
+      const container = document.getElementById('users-list-container');
+      if (!container) return;
+
+      if (!Array.isArray(systemUsers) || systemUsers.length === 0) {
+        container.innerHTML = '<div class="text-xs text-slate-400 py-2">No hay usuarios registrados.</div>';
+        return;
+      }
+
+      const roleColors = {
+        Admin: 'bg-amber-500/20 text-sp-gold border-amber-500/40',
+        Cajero: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40',
+        Mesero: 'bg-sky-500/20 text-sky-300 border-sky-500/40'
+      };
+
+      container.innerHTML = systemUsers.map(u => {
+        const badgeClass = roleColors[u.role] || 'bg-slate-800 text-slate-200 border-slate-600';
+        const statusText = u.active ? 'Activo' : 'Suspendido';
+        return (
+          '<div class="bg-sp-dark border border-sp-border rounded-xl px-3 py-2.5 flex items-center justify-between gap-2">' +
+            '<div class="min-w-0">' +
+              '<div class="flex items-center gap-2 flex-wrap">' +
+                '<span class="font-bold text-white text-sm">' + u.name + '</span>' +
+                '<span class="px-2 py-0.5 rounded-full border text-[10px] font-extrabold uppercase ' + badgeClass + '">' + u.role + '</span>' +
+                '<span class="text-[10px] ' + (u.active ? 'text-emerald-400' : 'text-rose-400') + ' font-bold">• ' + statusText + '</span>' +
+              '</div>' +
+              '<div class="text-[11px] text-slate-400 font-mono mt-0.5">Contraseña: •••• (' + String(u.pass || '').length + ' dígitos)</div>' +
+            '</div>' +
+            '<div class="flex items-center gap-1.5 shrink-0">' +
+              '<button type="button" onclick="startEditSystemUser(\'' + u.id + '\')" class="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-500 text-white font-bold text-[11px]">Editar</button>' +
+              '<button type="button" onclick="toggleUserActive(\'' + u.id + '\')" class="px-2.5 py-1 rounded-lg bg-sp-card hover:bg-slate-700 text-white font-bold text-[11px]">' + (u.active ? 'Suspender' : 'Activar') + '</button>' +
+              '<button type="button" onclick="deleteSystemUser(\'' + u.id + '\')" class="px-2.5 py-1 rounded-lg bg-sp-red hover:bg-red-600 text-white font-bold text-[11px]">Borrar</button>' +
+            '</div>' +
+          '</div>'
+        );
+      }).join('');
+    }
+
+    function initUsersSystem() {
+      loadSystemUsersFromStorage();
+      if (!Array.isArray(systemUsers) || systemUsers.length === 0) {
+        systemUsers = getDefaultSystemUsers();
+        saveSystemUsersToStorage();
+      }
+      if (!currentUser) {
+        currentUser = systemUsers.find(u => u.active) || systemUsers[0];
+      }
+      renderUsersList();
+      populateLoginUserSelect();
+      updateActiveUserHeader();
+      applyRoleRestrictionsToUI();
+      openLoginModal();
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      await cargarCopiaDesdePC();
+      inicializarFirebaseYRespaldos();
+      renderAll();
+      initUsersSystem();
+    });
+  </script>
+</body>
+</html>
