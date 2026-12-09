@@ -58,42 +58,101 @@
       transform: scale(0.97);
     }
 
-    /* Caja: 3 productos por linea en grilla principal */
+    /* Ticket a pantalla completa en Comandero hasta abrir Capturar Pedido */
+    #view-pos.pos-ticket-fullscreen .sr-pos-grid {
+      display: flex !important;
+      flex-direction: column !important;
+      width: 100% !important;
+      height: calc(100vh - 76px) !important;
+      min-height: 540px;
+    }
+
+    #view-pos.pos-ticket-fullscreen #pos-ticket-section {
+      width: 100% !important;
+      max-width: 100% !important;
+      flex: 1 1 auto !important;
+      height: 100% !important;
+    }
+
+    #view-pos.pos-ticket-fullscreen #pos-ticket-section > div:nth-child(2) {
+      max-height: none !important;
+      flex: 1 1 auto !important;
+    }
+
+    #view-pos.pos-ticket-fullscreen #pos-menu-section {
+      display: none !important;
+    }
+
+    /* Caja PC: 3 productos por linea + fondo limpio */
     #sr-products-grid {
       grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+      position: relative;
+      background-color: #0B192C;
+      background-image: radial-gradient(circle at 50% 50%, rgba(251, 176, 59, 0.12) 0%, rgba(11, 25, 44, 0.96) 75%);
     }
 
+    #sr-products-grid::after {
+      content: "SPORT PLANET • DELICIAS";
+      position: absolute;
+      bottom: 8px;
+      right: 12px;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: 0.12em;
+      color: rgba(251, 176, 59, 0.25);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    #sr-products-grid > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* =========================================================
+       DISEÑO TABLET 7 PULGADAS / MÓVIL (ARRIBA: TICKET | ABAJO: MENÚ)
+       ========================================================= */
     .mobile-pos-mode .sr-pos-grid {
-      grid-template-columns: 1fr !important;
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 0.75rem !important;
     }
 
-    /* Comandero / Modo Movil: 2 productos por linea */
+    .mobile-pos-mode .sr-pos-grid > section {
+      width: 100% !important;
+      max-width: 100% !important;
+      height: auto !important;
+      max-height: none !important;
+    }
+
     .mobile-pos-mode #sr-products-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+      gap: 0.5rem !important;
+      min-height: 260px;
+    }
+
+    .mobile-pos-mode #sr-products-grid > button {
+      height: 104px !important;
+      padding: 0.5rem !important;
+    }
+
+    .mobile-pos-mode .brunswick-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
       gap: 0.6rem !important;
     }
 
-    .mobile-pos-mode #sr-products-grid > button {
-      min-height: 98px !important;
-      padding: 0.6rem !important;
-    }
-
-    .mobile-pos-mode .brunswick-grid {
-      grid-template-columns: 1fr !important;
+    .mobile-pos-mode .brunswick-grid .brunswick-felt {
+      padding: 0.75rem !important;
+      min-height: 150px !important;
     }
 
     .mobile-pos-mode #salon-tables-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
     }
 
     .mobile-pos-mode #barra-tables-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    }
-
-    .mobile-pos-mode #salon-tables-grid > div,
-    .mobile-pos-mode #barra-tables-grid > div {
-      padding: 0.65rem !important;
-      min-height: 88px !important;
     }
 
     .mobile-pos-mode #nav-inventory,
@@ -115,6 +174,7 @@
         visibility: visible !important;
       }
       #print-ticket-area {
+        display: block !important;
         position: fixed !important;
         left: 0 !important;
         top: 0 !important;
@@ -248,7 +308,7 @@
           <div class="flex items-center justify-between mb-3">
             <div class="flex items-center gap-2">
               <span class="w-3 h-6 rounded-full bg-blue-500"></span>
-              <h2 class="font-display text-xl font-extrabold uppercase tracking-wide text-white">Salón y Pantallas Gigantes (10 Mesas)</h2>
+              <h2 class="font-display text-xl font-extrabold uppercase tracking-wide text-white">Salón y Pantallas Gigantes (20 Mesas)</h2>
             </div>
             <span class="text-[11px] text-slate-400">Eventos deportivos • Alitas y Snacks</span>
           </div>
@@ -266,14 +326,33 @@
           <div id="barra-tables-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
         </section>
       </div>
+
+      <section class="bg-sp-navy/90 border border-sp-border rounded-2xl p-4 shadow-xl space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="w-3 h-6 rounded-full bg-purple-500"></span>
+            <div>
+              <h2 class="font-display text-xl font-extrabold uppercase tracking-wide text-white">Cuentas Sin Mesa / Para Llevar</h2>
+              <p class="text-[11px] text-slate-400">Pedidos directos, para llevar o clientes en espera sin mesa asignada</p>
+            </div>
+          </div>
+
+          <button type="button" onclick="openNewWalkInAccountModal()" class="sr-btn px-3.5 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-extrabold text-xs shadow flex items-center gap-1.5">
+            <span>➕</span><span>Agregar Cuenta Sin Mesa</span>
+          </button>
+        </div>
+
+        <div id="walkin-tables-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2.5"></div>
+      </section>
     </main>
-    <!-- VISTA 2: COMANDERO / PUNTO DE VENTA -->
-    <main id="view-pos" class="hidden flex-1 p-2 md:p-3 max-w-[1680px] w-full mx-auto">
-      <div class="sr-pos-grid grid grid-cols-1 lg:grid-cols-12 gap-3 h-full">
-        <section class="lg:col-span-5 bg-[#E2E8F0] text-slate-900 rounded-xl border-2 border-sp-border shadow-2xl flex flex-col overflow-hidden min-w-0">
+
+   <!-- VISTA 2: COMANDERO / PUNTO DE VENTA -->
+    <main id="view-pos" class="hidden flex-1 p-3 md:p-4 max-w-5xl w-full mx-auto">
+      <div class="sr-pos-grid w-full">
+        <section id="pos-ticket-section" class="w-full bg-[#E2E8F0] text-slate-900 rounded-xl border-2 border-sp-border shadow-xl flex flex-col overflow-hidden">
           <div class="bg-sp-navy text-white px-3 py-2 flex items-center justify-between gap-2">
             <div class="flex items-center gap-2 min-w-0">
-              <button type="button" onclick="switchMainView('tables')" class="sr-btn px-2.5 py-1 rounded bg-sp-card hover:bg-sp-border text-xs font-bold text-sp-gold shrink-0">← Mesas</button>
+              <button type="button" onclick="handleBackFromPosToTables()" class="sr-btn px-2.5 py-1 rounded bg-sp-card hover:bg-sp-border text-xs font-bold text-sp-gold shrink-0">← Mesas</button>
               <span id="pos-table-title" class="font-display font-extrabold text-xl uppercase tracking-wide text-sp-gold truncate">Billar 1</span>
               <span class="text-xs bg-sp-card px-2 py-0.5 rounded font-mono shrink-0">Pers: <strong id="pos-guests-count">2</strong></span>
             </div>
@@ -285,8 +364,8 @@
             </div>
           </div>
 
-          <div class="bg-white border-b border-slate-300 flex-1 min-h-[210px] max-h-[300px] flex flex-col">
-            <div class="grid grid-cols-12 gap-1 bg-slate-800 text-white text-[11px] font-bold px-2 py-1.5 uppercase">
+          <div class="bg-white border-b border-slate-300 h-[210px] max-h-[210px] flex flex-col">
+            <div class="grid grid-cols-12 gap-1 bg-slate-800 text-white text-[11px] font-bold px-2.5 py-1.5 uppercase shrink-0">
               <div class="col-span-2 text-center">Cant.</div>
               <div class="col-span-5">Producto / Nota</div>
               <div class="col-span-2 text-right">Precio</div>
@@ -295,41 +374,53 @@
             <div id="sr-ticket-rows" class="divide-y divide-slate-200 overflow-y-auto flex-1 text-xs"></div>
           </div>
 
-          <div class="bg-[#CBD5E1] px-3 py-1.5 border-y border-slate-400 flex items-center justify-between text-xs font-bold text-slate-800">
+          <div class="bg-[#CBD5E1] px-3 py-1.5 border-y border-slate-400 flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-slate-800">
             <div class="flex items-center gap-2 min-w-0">
               <span class="uppercase text-[10px] text-slate-600 shrink-0">Cant. Sel.:</span>
-              <span id="pos-multiplier-display" class="font-mono text-sm font-extrabold bg-white px-2 py-0.5 rounded border border-slate-400">1.00</span>
-            </div>
-            <span id="selected-row-indicator" class="text-[11px] text-slate-700 truncate">Ningún ítem seleccionado</span>
-          </div>
-
-          <div class="p-2 bg-[#CBD5E1] grid grid-cols-12 gap-2">
-            <div class="col-span-7 grid grid-cols-3 gap-1.5">
-              <button type="button" onclick="adjustSelectedRowQty(1)" class="sr-btn bg-white hover:bg-amber-50 border border-slate-400 rounded-lg py-2 font-mono font-extrabold text-base text-slate-900 shadow-sm">+1</button>
-              <button type="button" onclick="adjustSelectedRowQty(-1)" class="sr-btn bg-white hover:bg-amber-50 border border-slate-400 rounded-lg py-2 font-mono font-extrabold text-base text-slate-900 shadow-sm">-1</button>
-              <button type="button" onclick="removeSelectedRow()" class="sr-btn bg-rose-100 hover:bg-rose-200 border border-rose-400 rounded-lg py-2 font-extrabold text-xs text-rose-800 shadow-sm">Quitar</button>
-
-              <button type="button" onclick="applyQuickModifier('Bien fría')" class="sr-btn bg-[#FEF3C7] hover:bg-amber-200 border border-amber-500/60 rounded-lg py-2 px-1 font-extrabold text-[11px] text-amber-950 shadow-sm">Bien fría</button>
-              <button type="button" onclick="applyQuickModifier('Sin hielo')" class="sr-btn bg-[#FEF3C7] hover:bg-amber-200 border border-amber-500/60 rounded-lg py-2 px-1 font-extrabold text-[11px] text-amber-950 shadow-sm">Sin hielo</button>
-              <button type="button" onclick="applyQuickModifier('Extra picante')" class="sr-btn bg-[#FEF3C7] hover:bg-amber-200 border border-amber-500/60 rounded-lg py-2 px-1 font-extrabold text-[11px] text-amber-950 shadow-sm">Extra picante</button>
-
-              <button type="button" onclick="applyQuickModifier('Salsa aparte')" class="sr-btn bg-[#FEF3C7] hover:bg-amber-200 border border-amber-500/60 rounded-lg py-2 px-1 font-extrabold text-[11px] text-amber-950 shadow-sm">Salsa aparte</button>
-              <button type="button" onclick="applyQuickModifier('Dorada')" class="sr-btn bg-[#FEF3C7] hover:bg-amber-200 border border-amber-500/60 rounded-lg py-2 px-1 font-extrabold text-[11px] text-amber-950 shadow-sm">Dorada</button>
-              <button type="button" onclick="openNoteModal()" class="sr-btn bg-sky-100 hover:bg-sky-200 border border-sky-500 rounded-lg py-2 px-1 font-extrabold text-[11px] text-sky-950 shadow-sm">✏️ Nota</button>
+              <span id="pos-multiplier-display" class="font-mono text-xs font-extrabold bg-white px-2 py-0.5 rounded border border-slate-400">1.00</span>
+              <span id="selected-row-indicator" class="text-xs text-slate-700 truncate">Ningún ítem seleccionado</span>
             </div>
 
-            <div class="col-span-5 grid grid-cols-2 gap-1.5">
-              <button type="button" onclick="openMoveTableModal()" class="sr-btn bg-amber-300 hover:bg-amber-400 border border-amber-600 rounded-lg py-2 px-1 font-extrabold text-[11px] text-slate-950 shadow-sm">CAMBIAR</button>
-              <button type="button" onclick="clearCurrentTableOrders()" class="sr-btn bg-sp-red hover:bg-red-600 text-white rounded-lg py-2 px-1 font-extrabold text-[11px] shadow-sm">BORRAR</button>
-              <button type="button" onclick="changeGuestsCount()" class="sr-btn bg-slate-700 hover:bg-slate-800 text-white rounded-lg py-2 px-1 font-extrabold text-[11px] shadow-sm">Pers: <span id="btn-guests-lbl">2</span></button>
-              <button type="button" onclick="toggleDiscountPrompt()" class="sr-btn bg-slate-700 hover:bg-slate-800 text-white rounded-lg py-2 px-1 font-extrabold text-[11px] shadow-sm">Desc <span id="sr-disc-pct-lbl">0%</span></button>
-              <button type="button" onclick="openOrderPopupModal()" class="col-span-2 sr-btn bg-indigo-700 hover:bg-indigo-600 text-white rounded-lg py-2 px-2 font-extrabold text-xs shadow-sm flex items-center justify-center gap-1.5">
-                <span>📋</span><span>Ver Pedido Completo</span>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <select id="pos-walkin-quick-select" onchange="switchToQuickWalkIn(this.value)" class="bg-white border border-purple-500 rounded-lg px-2 py-1 text-xs font-extrabold text-purple-950 max-w-[150px] truncate" title="Cambiar a cuenta sin mesa abierta">
+                <option value="">Sin mesa (0)</option>
+              </select>
+              <button type="button" onclick="openNewWalkInAccountModal()" class="sr-btn bg-purple-700 hover:bg-purple-600 text-white rounded-lg px-2.5 py-1 font-extrabold text-xs flex items-center gap-1 whitespace-nowrap">
+                <span>➕</span><span>Sin Mesa</span>
               </button>
             </div>
           </div>
 
-          <div class="bg-sp-dark text-white px-3 py-2 space-y-1">
+          <div class="p-2.5 bg-[#CBD5E1] grid grid-cols-12 gap-2 text-xs">
+            <div class="col-span-7 grid grid-cols-3 gap-1.5">
+              <button type="button" onclick="adjustSelectedRowQty(1)" class="sr-btn bg-white hover:bg-amber-50 border border-slate-400 rounded-lg py-2 font-mono font-extrabold text-sm text-slate-900">+1</button>
+              <button type="button" onclick="adjustSelectedRowQty(-1)" class="sr-btn bg-white hover:bg-amber-50 border border-slate-400 rounded-lg py-2 font-mono font-extrabold text-sm text-slate-900">-1</button>
+              <button type="button" onclick="removeSelectedRow()" class="sr-btn bg-rose-100 hover:bg-rose-200 border border-rose-400 rounded-lg py-2 font-extrabold text-xs text-rose-800">Quitar</button>
+
+              <button type="button" onclick="applyQuickModifier('Bien fría')" class="sr-btn bg-[#FEF3C7] hover:bg-amber-200 border border-amber-500/60 rounded-lg py-1.5 px-1 font-extrabold text-[11px] text-amber-950 truncate">Bien fría</button>
+              <button type="button" onclick="applyQuickModifier('Sin hielo')" class="sr-btn bg-[#FEF3C7] hover:bg-amber-200 border border-amber-500/60 rounded-lg py-1.5 px-1 font-extrabold text-[11px] text-amber-950 truncate">Sin hielo</button>
+              <button type="button" onclick="applyQuickModifier('Extra picante')" class="sr-btn bg-[#FEF3C7] hover:bg-amber-200 border border-amber-500/60 rounded-lg py-1.5 px-1 font-extrabold text-[11px] text-amber-950 truncate">Extra picante</button>
+
+              <button type="button" onclick="applyQuickModifier('Salsa aparte')" class="sr-btn bg-[#FEF3C7] hover:bg-amber-200 border border-amber-500/60 rounded-lg py-1.5 px-1 font-extrabold text-[11px] text-amber-950 truncate">Salsa aparte</button>
+              <button type="button" onclick="applyQuickModifier('Dorada')" class="sr-btn bg-[#FEF3C7] hover:bg-amber-200 border border-amber-500/60 rounded-lg py-1.5 px-1 font-extrabold text-[11px] text-amber-950 truncate">Dorada</button>
+              <button type="button" onclick="openNoteModal()" class="sr-btn bg-sky-100 hover:bg-sky-200 border border-sky-500 rounded-lg py-1.5 px-1 font-extrabold text-[11px] text-sky-950 truncate">✏️ Nota</button>
+            </div>
+
+            <div class="col-span-5 grid grid-cols-2 gap-1.5">
+              <button type="button" onclick="openMoveTableModal()" class="sr-btn bg-amber-300 hover:bg-amber-400 border border-amber-600 rounded-lg py-1.5 px-1 font-extrabold text-[11px] text-slate-950">CAMBIAR</button>
+              <button type="button" onclick="clearCurrentTableOrders()" class="sr-btn bg-sp-red hover:bg-red-600 text-white rounded-lg py-1.5 px-1 font-extrabold text-[11px]">BORRAR</button>
+              <button type="button" onclick="changeGuestsCount()" class="sr-btn bg-slate-700 hover:bg-slate-800 text-white rounded-lg py-1.5 px-1 font-extrabold text-[11px]">Pers: <span id="btn-guests-lbl">2</span></button>
+              <button type="button" onclick="toggleDiscountPrompt()" class="sr-btn bg-slate-700 hover:bg-slate-800 text-white rounded-lg py-1.5 px-1 font-extrabold text-[11px]">Desc <span id="sr-disc-pct-lbl">0%</span></button>
+              <button type="button" onclick="openOrderPopupModal()" class="sr-btn bg-indigo-700 hover:bg-indigo-600 text-white rounded-lg py-1.5 px-2 font-extrabold text-[11px] flex items-center justify-center gap-1">
+                <span>📋</span><span>Ver Pedido</span>
+              </button>
+              <button type="button" onclick="openCapturePopupModal()" class="sr-btn bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg py-1.5 px-2 font-extrabold text-[11px] flex items-center justify-center gap-1 shadow">
+                <span>➕</span><span>Capturar Pedido</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-sp-dark text-white px-3 py-2 space-y-1 text-xs">
             <div class="flex justify-between text-xs text-slate-300">
               <span>Consumo Alimentos y Bebidas:</span>
               <span id="sr-subtotal" class="font-mono font-bold">$0.00</span>
@@ -348,57 +439,18 @@
             </div>
           </div>
 
-          <div class="p-2 bg-sp-navy grid grid-cols-12 gap-2">
-            <button type="button" onclick="openPreCheckPrint()" class="col-span-4 sr-btn bg-slate-700 hover:bg-slate-600 text-white rounded-xl py-3 font-extrabold text-xs flex items-center justify-center gap-1.5 shadow">
+          <div class="p-2.5 bg-sp-navy grid grid-cols-12 gap-2">
+            <button type="button" onclick="openPreCheckPrint()" class="col-span-4 sr-btn bg-slate-700 hover:bg-slate-600 text-white rounded-xl py-2.5 font-extrabold text-xs flex items-center justify-center gap-1.5 shadow">
               <span>🖨️</span><span>Pre-Cuenta</span>
             </button>
-            <button type="button" onclick="openCheckoutModal()" class="col-span-8 sr-btn bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl py-3 font-display font-extrabold text-xl tracking-wider uppercase flex items-center justify-center gap-2 shadow-lg">
+            <button type="button" onclick="openCheckoutModal()" class="col-span-8 sr-btn bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl py-2.5 font-display font-extrabold text-xl tracking-wider uppercase flex items-center justify-center gap-2 shadow-lg">
               <span>💵 COBRAR CUENTA</span>
             </button>
           </div>
         </section>
 
-        <section class="lg:col-span-7 bg-[#F1F5F9] text-slate-900 rounded-xl border-2 border-sp-border shadow-2xl flex flex-col overflow-hidden min-w-0">
-          <div class="bg-[#CBD5E1] p-2 border-b border-slate-400 flex flex-wrap items-center justify-between gap-1.5">
-            <div class="flex flex-wrap items-center gap-1.5">
-              <button type="button" onclick="selectSubFamily('all')" class="sr-btn px-3 py-1.5 rounded-md bg-white hover:bg-amber-50 border border-slate-400 text-xs font-extrabold text-slate-800 shadow-sm">Todos</button>
-              <button type="button" onclick="selectSubFamily('medias')" class="sr-btn px-3 py-1.5 rounded-md bg-white hover:bg-amber-50 border border-slate-400 text-xs font-extrabold text-slate-800 shadow-sm">Cervezas</button>
-              <button type="button" onclick="selectSubFamily('cubetas')" class="sr-btn px-3 py-1.5 rounded-md bg-white hover:bg-amber-50 border border-slate-400 text-xs font-extrabold text-slate-800 shadow-sm">Cubetas y Draft</button>
-              <button type="button" onclick="selectSubFamily('cocteles')" class="sr-btn px-3 py-1.5 rounded-md bg-white hover:bg-amber-50 border border-slate-400 text-xs font-extrabold text-slate-800 shadow-sm">Drinks y Refrescos</button>
-              <button type="button" onclick="selectSubFamily('alitas')" class="sr-btn px-3 py-1.5 rounded-md bg-white hover:bg-amber-50 border border-slate-400 text-xs font-extrabold text-slate-800 shadow-sm">Alitas y Boneless</button>
-              <button type="button" onclick="selectSubFamily('botanas')" class="sr-btn px-3 py-1.5 rounded-md bg-white hover:bg-amber-50 border border-slate-400 text-xs font-extrabold text-slate-800 shadow-sm">Snacks y Burgers</button>
-            </div>
-
-            <button type="button" onclick="sendOrderToStations()" class="sr-btn px-3.5 py-1.5 rounded-lg bg-sp-red hover:bg-red-600 text-white text-xs font-extrabold shadow flex items-center gap-1.5 shrink-0">
-              <span>🔔</span><span>Enviar Comanda</span>
-            </button>
-          </div>
-
-          <div id="sr-products-grid" class="p-2.5 grid grid-cols-3 gap-2 overflow-y-auto flex-1 content-start bg-[#E2E8F0]"></div>
-
-          <div class="bg-[#FDBA74] p-1.5 border-t-2 border-amber-600/40 grid grid-cols-5 gap-1.5">
-            <button type="button" data-group="all" onclick="selectMenuGroup('all')" class="grp-btn sr-btn bg-white border-2 border-sp-navy rounded-md py-1.5 px-1 flex flex-col items-center justify-center shadow min-w-0">
-              <span class="text-base">🍽️</span>
-              <span class="text-[10px] font-extrabold text-slate-900 truncate">TODO EL MENÚ</span>
-            </button>
-            <button type="button" data-group="cervezas" onclick="selectMenuGroup('cervezas')" class="grp-btn sr-btn bg-[#FED7AA] border border-amber-700/40 rounded-md py-1.5 px-1 flex flex-col items-center justify-center min-w-0">
-              <span class="text-base">🍺</span>
-              <span class="text-[10px] font-extrabold text-slate-900 truncate">CERVEZAS</span>
-            </button>
-            <button type="button" data-group="drinks" onclick="selectMenuGroup('drinks')" class="grp-btn sr-btn bg-[#FED7AA] border border-amber-700/40 rounded-md py-1.5 px-1 flex flex-col items-center justify-center min-w-0">
-              <span class="text-base">🍹</span>
-              <span class="text-[10px] font-extrabold text-slate-900 truncate">DRINKS</span>
-            </button>
-            <button type="button" data-group="snacks" onclick="selectMenuGroup('snacks')" class="grp-btn sr-btn bg-[#FED7AA] border border-amber-700/40 rounded-md py-1.5 px-1 flex flex-col items-center justify-center min-w-0">
-              <span class="text-base">🍗</span>
-              <span class="text-[10px] font-extrabold text-slate-900 truncate">SNACKS</span>
-            </button>
-            <button type="button" data-group="promos" onclick="selectMenuGroup('promos')" class="grp-btn sr-btn bg-[#FED7AA] border border-amber-700/40 rounded-md py-1.5 px-1 flex flex-col items-center justify-center min-w-0">
-              <span class="text-base">🔥</span>
-              <span class="text-[10px] font-extrabold text-slate-900 truncate">PROMOS</span>
-            </button>
-          </div>
-        </section>
+        <!-- Menú directo oculto para capturar exclusivamente desde el botón Capturar Pedido -->
+        <section id="pos-menu-section" class="hidden"></section>
       </div>
     </main>
 
@@ -407,9 +459,10 @@
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 class="font-display text-2xl font-extrabold uppercase text-white">Almacén, Insumos y Recetas</h2>
-          <p class="text-xs text-slate-300">Control de existencias, costo promedio ponderado, recetas por platillo y mermas.</p>
+          <p class="text-xs text-slate-300">Control de existencias, costo promedio ponderado, recetas por platillo, inventario por categoría y mermas.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="openCategoryInventoryModal()" class="sr-btn px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-sp-dark font-extrabold text-xs">📝 Realizar Inventario</button>
           <button type="button" onclick="openNewItemModal()" class="sr-btn px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs">+ Nuevo Insumo</button>
           <button type="button" onclick="openNewProductModal()" class="sr-btn px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-xs">+ Nuevo Producto Menú</button>
           <button type="button" onclick="openRecipesModal()" class="sr-btn px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-xs">🧾 Recetas</button>
@@ -463,12 +516,12 @@
       </div>
     </main>
 
-    <!-- VISTA 3B: INVENTARIOS (CATEGORÍAS, EMPLEADOS, MESAS Y BILLAR) -->
+    <!-- VISTA 3B: INVENTARIOS (CATEGORÍAS, REALIZAR INVENTARIO, EMPLEADOS, MESAS Y BILLAR) -->
     <main id="view-inventarios" class="hidden flex-1 p-3 md:p-5 max-w-[1600px] w-full mx-auto space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 class="font-display text-2xl font-extrabold uppercase text-white">Módulo de Inventarios y Resúmenes</h2>
-          <p class="text-xs text-slate-300">Separación por categoría, resumen por empleado, estado de mesas y horarios/renta de billar.</p>
+          <p class="text-xs text-slate-300">Realizar inventario por categoría, resumen por empleado, estado de mesas y horarios/renta de billar.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <select id="invmod-cat-filter" onchange="renderInventariosModule()" class="bg-sp-dark border border-sp-border rounded-xl px-3 py-2 text-xs text-white font-bold">
@@ -477,6 +530,7 @@
             <option value="Alimentos">Alimentos</option>
             <option value="Insumos">Insumos y Salsas</option>
           </select>
+          <button type="button" onclick="openCategoryInventoryModal()" class="sr-btn px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs">📝 Realizar Inventario por Categoría</button>
           <button type="button" onclick="renderInventariosModule()" class="sr-btn px-3.5 py-2 rounded-xl bg-sp-gold text-sp-dark font-extrabold text-xs">Actualizar Resumen</button>
         </div>
       </div>
@@ -484,6 +538,24 @@
       <section class="bg-sp-navy border border-sp-border rounded-2xl p-4 space-y-3">
         <h3 class="font-display text-xl font-extrabold uppercase text-sp-gold">Resumen por Categoría</h3>
         <div id="invmod-categories-grid" class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs"></div>
+      </section>
+
+      <section class="bg-sp-navy border border-sp-border rounded-2xl p-4 space-y-3">
+        <h3 class="font-display text-xl font-extrabold uppercase text-amber-300">Historial de Inventarios Realizados</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead>
+              <tr class="bg-sp-dark text-slate-300 uppercase text-[11px] border-b border-sp-border">
+                <th class="p-2.5">Hora</th>
+                <th class="p-2.5">Categoría</th>
+                <th class="p-2.5">Realizado por</th>
+                <th class="p-2.5">Insumos Auditados</th>
+                <th class="p-2.5">Impacto Ajuste / Merma</th>
+              </tr>
+            </thead>
+            <tbody id="invmod-audits-tbody" class="divide-y divide-sp-border/60"></tbody>
+          </table>
+        </div>
       </section>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
@@ -609,8 +681,8 @@
     <main id="view-reports" class="hidden flex-1 p-3 md:p-5 max-w-[1600px] w-full mx-auto space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 class="font-display text-2xl font-extrabold uppercase text-white">Corte de Caja Z y Utilidad Operativa</h2>
-          <p class="text-xs text-slate-300">Resumen de ventas, renta de billar, costo de insumos (COGS), utilidad bruta y efectivo en caja.</p>
+          <h2 class="font-display text-2xl font-extrabold uppercase text-white">Corte de Caja Z, Venta por Mesero y Billar</h2>
+          <p class="text-xs text-slate-300">Resumen de ventas, venta por mesero, horas/renta de mesas de billar, costo de insumos y efectivo en caja.</p>
         </div>
         <button type="button" onclick="printShiftZReport()" class="sr-btn px-4 py-2 rounded-xl bg-sp-gold text-sp-dark font-extrabold text-xs shadow">🖨️ Imprimir Corte Z (80mm)</button>
       </div>
@@ -621,12 +693,12 @@
           <p id="rep-total-sales" class="font-mono text-2xl font-extrabold text-white mt-1">$0.00</p>
         </div>
         <div class="bg-sp-card border border-sp-border rounded-xl p-4 min-w-0">
-          <p class="text-[11px] uppercase text-slate-400 font-bold">Costo Insumos + Mermas</p>
-          <p id="rep-total-cogs" class="font-mono text-2xl font-extrabold text-rose-400 mt-1">$0.00</p>
+          <p class="text-[11px] uppercase text-slate-400 font-bold">Horas Billar (Cobrado + En Curso)</p>
+          <p id="rep-billiard-hours-total" class="font-mono text-2xl font-extrabold text-emerald-400 mt-1">00:00:00</p>
         </div>
         <div class="bg-sp-card border border-sp-border rounded-xl p-4 min-w-0">
-          <p class="text-[11px] uppercase text-slate-400 font-bold">Utilidad Bruta Estimada</p>
-          <p id="rep-gross-profit" class="font-mono text-2xl font-extrabold text-emerald-400 mt-1">$0.00</p>
+          <p class="text-[11px] uppercase text-slate-400 font-bold">Renta Billar Total</p>
+          <p id="rep-billiard-in" class="font-mono text-2xl font-extrabold text-sp-gold mt-1">$0.00</p>
         </div>
         <div class="bg-sp-card border-2 border-sp-gold rounded-xl p-4 min-w-0">
           <p class="text-[11px] uppercase text-sp-gold font-bold">Efectivo Esperado en Caja</p>
@@ -647,8 +719,12 @@
             <span id="rep-electronic-in" class="font-mono font-bold text-sky-400">$0.00</span>
           </div>
           <div class="flex justify-between py-1.5 border-b border-sp-border/60">
-            <span class="text-slate-300">Ingresos por Renta de Billar:</span>
-            <span id="rep-billiard-in" class="font-mono font-bold text-sp-gold">$0.00</span>
+            <span class="text-slate-300">Costo Insumos + Mermas:</span>
+            <span id="rep-total-cogs" class="font-mono font-bold text-rose-400">$0.00</span>
+          </div>
+          <div class="flex justify-between py-1.5 border-b border-sp-border/60">
+            <span class="text-slate-300">Utilidad Bruta Estimada:</span>
+            <span id="rep-gross-profit" class="font-mono font-bold text-emerald-400">$0.00</span>
           </div>
           <div class="flex justify-between py-1.5 border-b border-sp-border/60">
             <span class="text-slate-300">Salidas por Compras en Efectivo:</span>
@@ -656,17 +732,55 @@
           </div>
         </div>
 
-        <div class="lg:col-span-7 bg-sp-navy border border-sp-border rounded-2xl p-4">
-          <h3 class="font-display text-lg font-extrabold uppercase text-white mb-2">Tickets Cobrados en el Turno</h3>
+        <div class="lg:col-span-7 bg-sp-navy border border-sp-border rounded-2xl p-4 space-y-3">
+          <h3 class="font-display text-lg font-extrabold uppercase text-sp-gold">Venta por Mesero y Horas de Billar</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead>
+                <tr class="bg-sp-dark text-slate-300 uppercase text-[11px] border-b border-sp-border">
+                  <th class="p-2.5">Mesero / Usuario</th>
+                  <th class="p-2.5">Tickets</th>
+                  <th class="p-2.5">Consumo</th>
+                  <th class="p-2.5">Horas Billar</th>
+                  <th class="p-2.5">Renta Billar</th>
+                  <th class="p-2.5">Total Vendido</th>
+                </tr>
+              </thead>
+              <tbody id="reports-waiters-tbody" class="divide-y divide-sp-border/60"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-5 bg-sp-navy border border-sp-border rounded-2xl p-4 space-y-3">
+          <h3 class="font-display text-lg font-extrabold uppercase text-emerald-400">Detalle de Mesas de Billar en Turno</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead>
+                <tr class="bg-sp-dark text-slate-300 uppercase text-[11px] border-b border-sp-border">
+                  <th class="p-2.5">Mesa</th>
+                  <th class="p-2.5">Horas</th>
+                  <th class="p-2.5">Renta</th>
+                  <th class="p-2.5">Estatus</th>
+                </tr>
+              </thead>
+              <tbody id="reports-billiard-tbody" class="divide-y divide-sp-border/60"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 bg-sp-navy border border-sp-border rounded-2xl p-4 space-y-3">
+          <h3 class="font-display text-lg font-extrabold uppercase text-white">Tickets Cobrados en el Turno</h3>
           <div class="overflow-x-auto">
             <table class="w-full text-left text-xs">
               <thead>
                 <tr class="bg-sp-dark text-slate-300 uppercase text-[11px] border-b border-sp-border">
                   <th class="p-2.5">Folio</th>
                   <th class="p-2.5">Mesa</th>
+                  <th class="p-2.5">Mesero</th>
                   <th class="p-2.5">Método</th>
                   <th class="p-2.5">Total</th>
-                  <th class="p-2.5">Utilidad</th>
                 </tr>
               </thead>
               <tbody id="reports-tickets-tbody" class="divide-y divide-sp-border/60"></tbody>
@@ -676,7 +790,6 @@
       </div>
     </main>
   </div>
-
   <!-- MODAL COBRO DE CUENTA (CON CUENTAS SEPARADAS Y TIEMPO DE BILLAR) -->
   <div id="checkout-modal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-3">
     <div class="bg-sp-navy border-2 border-sp-gold rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl max-h-[92vh] overflow-y-auto">
@@ -786,6 +899,56 @@
       </div>
 
       <button id="chk-finalize-btn" type="button" onclick="finalizeTableCheckout()" class="sr-btn w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-sm shadow-lg">✓ Finalizar Cobro, Imprimir Ticket y Liberar Mesa</button>
+    </div>
+  </div>
+
+  <!-- MODAL REALIZAR INVENTARIO POR CATEGORÍA -->
+  <div id="category-inventory-modal" class="hidden fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-3">
+    <div class="bg-sp-navy border-2 border-sp-gold rounded-2xl max-w-2xl w-full p-5 space-y-4 shadow-2xl text-xs max-h-[90vh] flex flex-col">
+      <div class="flex items-center justify-between border-b border-sp-border pb-2.5">
+        <div>
+          <h3 class="font-display text-2xl font-extrabold uppercase text-sp-gold">Realizar Inventario por Categoría</h3>
+          <p class="text-[11px] text-slate-300">Captura el conteo físico de la categoría seleccionada para actualizar existencias.</p>
+        </div>
+        <button type="button" onclick="closeCategoryInventoryModal()" class="text-slate-400 hover:text-white text-xl font-bold">✕</button>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 bg-sp-dark border border-sp-border rounded-xl p-3">
+        <div class="flex items-center gap-2">
+          <label class="text-slate-300 font-bold">Categoría:</label>
+          <select id="cat-inv-category-select" onchange="renderCategoryInventoryRows()" class="bg-sp-card border border-sp-border rounded-lg px-3 py-1.5 text-white font-bold">
+            <option value="Bebidas">Bebidas</option>
+            <option value="Alimentos">Alimentos</option>
+            <option value="Insumos">Insumos</option>
+          </select>
+        </div>
+        <span id="cat-inv-summary" class="font-mono text-sp-gold font-bold">0 insumos</span>
+      </div>
+
+      <div id="cat-inv-rows" class="overflow-y-auto flex-1 space-y-2 pr-1"></div>
+
+      <div class="flex justify-end gap-2 border-t border-sp-border pt-3">
+        <button type="button" onclick="closeCategoryInventoryModal()" class="px-4 py-2 rounded-xl bg-sp-card text-white font-bold">Cancelar</button>
+        <button type="button" onclick="applyCategoryInventoryCount()" class="sr-btn px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold">✓ Guardar Conteo de Categoría</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL ABRIR CUENTA SIN MESA -->
+  <div id="walkin-modal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-3">
+    <div class="bg-sp-navy border-2 border-purple-500 rounded-2xl max-w-sm w-full p-4 space-y-3 text-xs">
+      <div class="flex items-center justify-between border-b border-sp-border pb-2">
+        <h3 class="font-display text-xl font-extrabold uppercase text-purple-300">Abrir Cuenta Sin Mesa</h3>
+        <button type="button" onclick="closeWalkInModal()" class="text-slate-400 hover:text-white text-lg font-bold">✕</button>
+      </div>
+      <div>
+        <label class="block text-slate-300 font-bold mb-1">Nombre del Cliente o Referencia</label>
+        <input id="walkin-name-input" type="text" onkeydown="if(event.key==='Enter'){event.preventDefault();createWalkInAccount();}" placeholder="Ej. Juan Pérez, Gorra Roja, Para Llevar..." class="w-full bg-sp-dark border border-sp-border rounded-xl px-3 py-2 text-white" />
+      </div>
+      <div class="flex justify-end gap-2 pt-1">
+        <button type="button" onclick="closeWalkInModal()" class="px-3 py-1.5 rounded-lg bg-sp-card font-bold">Cancelar</button>
+        <button type="button" onclick="createWalkInAccount()" class="sr-btn px-4 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white font-extrabold">Abrir y Comandar</button>
+      </div>
     </div>
   </div>
 
@@ -1169,6 +1332,66 @@
     </div>
   </div>
 
+  <!-- MODAL EMERGENTE: CAPTURAR PEDIDO (BORRADOR DE RONDA) -->
+  <div id="capture-menu-modal" class="hidden fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-2 sm:p-3">
+    <div class="bg-sp-navy border-2 border-sp-gold rounded-2xl max-w-5xl w-full h-[94vh] p-3 sm:p-4 flex flex-col gap-2.5 shadow-2xl text-xs">
+      <div class="bg-sp-dark border border-sp-border rounded-xl px-3 py-2 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="px-2 py-0.5 rounded bg-sp-gold text-sp-dark font-extrabold uppercase text-[11px]">Captura de Pedido</span>
+          <span class="font-display text-xl font-extrabold uppercase text-white" id="cap-menu-table-name">Mesa</span>
+          <span class="text-slate-400">•</span>
+          <span class="text-slate-300">Cuenta actual: <strong id="cap-menu-running-total" class="font-mono text-emerald-400">$0.00</strong></span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="cancelCaptureDraft()" class="sr-btn px-3 py-1.5 rounded-lg bg-sp-red hover:bg-red-600 text-white font-extrabold">✕ Cancelar</button>
+          <button type="button" onclick="confirmCaptureDraftAndSend()" class="sr-btn px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold shadow">✓ Aceptar y Comandar</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5 flex-1 min-h-0">
+        <div class="md:col-span-5 bg-[#E2E8F0] text-slate-900 rounded-xl border border-slate-400 flex flex-col overflow-hidden min-h-[190px]">
+          <div class="bg-slate-800 text-white px-2.5 py-1.5 flex items-center justify-between text-[11px] font-bold">
+            <span>RONDA ACTUAL (POR COMANDAR)</span>
+            <span id="cap-draft-count" class="font-mono text-sp-gold">0 ítems</span>
+          </div>
+
+          <div id="cap-draft-list" class="bg-white flex-1 overflow-y-auto divide-y divide-slate-200"></div>
+
+          <div class="bg-[#CBD5E1] p-1.5 border-t border-slate-400 space-y-1.5 shrink-0">
+            <div class="grid grid-cols-3 gap-1">
+              <button type="button" onclick="adjustDraftQty(1)" class="sr-btn bg-white border border-slate-400 rounded py-1.5 font-mono font-extrabold text-sm">+1</button>
+              <button type="button" onclick="adjustDraftQty(-1)" class="sr-btn bg-white border border-slate-400 rounded py-1.5 font-mono font-extrabold text-sm">-1</button>
+              <button type="button" onclick="removeDraftSelected()" class="sr-btn bg-rose-100 border border-rose-400 text-rose-800 rounded py-1.5 font-extrabold text-[11px]">Quitar</button>
+            </div>
+            <div class="grid grid-cols-3 gap-1">
+              <button type="button" onclick="applyDraftModifier('Bien fría')" class="sr-btn bg-[#FEF3C7] border border-amber-500/60 rounded py-1 px-1 font-extrabold text-[10px] text-amber-950">Bien fría</button>
+              <button type="button" onclick="applyDraftModifier('Sin hielo')" class="sr-btn bg-[#FEF3C7] border border-amber-500/60 rounded py-1 px-1 font-extrabold text-[10px] text-amber-950">Sin hielo</button>
+              <button type="button" onclick="applyDraftModifier('Extra picante')" class="sr-btn bg-[#FEF3C7] border border-amber-500/60 rounded py-1 px-1 font-extrabold text-[10px] text-amber-950">Extra picante</button>
+            </div>
+          </div>
+
+          <div class="bg-sp-dark text-white px-3 py-2 flex items-center justify-between shrink-0">
+            <span class="text-[11px] uppercase font-bold text-slate-300">Subtotal Ronda:</span>
+            <span id="cap-draft-subtotal" class="font-mono text-lg font-extrabold text-sp-gold">$0.00</span>
+          </div>
+        </div>
+
+        <div class="md:col-span-7 bg-[#F1F5F9] text-slate-900 rounded-xl border border-slate-400 flex flex-col overflow-hidden min-h-0">
+          <div class="bg-[#FDBA74] p-2 border-b border-amber-600/40 flex flex-wrap items-center gap-1.5 shrink-0">
+            <button type="button" data-cap-group="all" onclick="setCaptureMenuGroup('all')" class="cap-grp-btn sr-btn px-2.5 py-1.5 rounded-lg bg-sp-gold text-sp-dark font-extrabold">Todo</button>
+            <button type="button" data-cap-group="cervezas" onclick="setCaptureMenuGroup('cervezas')" class="cap-grp-btn sr-btn px-2.5 py-1.5 rounded-lg bg-white text-slate-900 font-bold">🍺 Cervezas</button>
+            <button type="button" data-cap-group="drinks" onclick="setCaptureMenuGroup('drinks')" class="cap-grp-btn sr-btn px-2.5 py-1.5 rounded-lg bg-white text-slate-900 font-bold">🍹 Drinks</button>
+            <button type="button" data-cap-group="snacks" onclick="setCaptureMenuGroup('snacks')" class="cap-grp-btn sr-btn px-2.5 py-1.5 rounded-lg bg-white text-slate-900 font-bold">🍗 Snacks</button>
+            <button type="button" data-cap-group="promos" onclick="setCaptureMenuGroup('promos')" class="cap-grp-btn sr-btn px-2.5 py-1.5 rounded-lg bg-white text-slate-900 font-bold">🔥 Promos</button>
+            <input id="cap-menu-search" type="text" oninput="renderCaptureMenuModal()" placeholder="Buscar producto..." class="flex-1 min-w-[130px] bg-white border border-amber-700/40 rounded-lg px-2.5 py-1.5 text-xs text-slate-900" />
+          </div>
+
+          <div id="capture-menu-grid" class="p-2.5 grid grid-cols-2 sm:grid-cols-3 gap-2 overflow-y-auto flex-1 content-start bg-[#E2E8F0]"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- TOASTS Y ÁREA DE IMPRESIÓN 80MM -->
   <div id="toast-container" class="fixed bottom-4 right-4 z-[60] flex flex-col gap-2 pointer-events-none"></div>
   <div id="print-ticket-area" class="hidden"></div>
@@ -1182,6 +1405,9 @@
     let inventoryUnlocked = false;
     let billiardBallsVerified = false;
     let separateAccountsState = [];
+    let captureDraftItems = [];
+    let selectedDraftUid = null;
+    const inventoryAuditsLog = [];
 
     const inventory = [
       { id: 'INV-01', name: 'Cerveza Corona Media 355ml', cat: 'Bebidas', stock: 96, min: 24, unit: 'pzas', cost: 17.50 },
@@ -1196,51 +1422,127 @@
       { id: 'INV-10', name: 'Carne Sirloin + Pan Burger', cat: 'Alimentos', stock: 26, min: 10, unit: 'pzas', cost: 42.00 },
       { id: 'INV-11', name: 'Totopos, Queso y Arrachera Nachos', cat: 'Alimentos', stock: 24, min: 10, unit: 'porc', cost: 38.00 },
       { id: 'INV-12', name: 'Refresco / Mezclador Lata', cat: 'Insumos', stock: 96, min: 30, unit: 'latas', cost: 11.00 },
-      { id: 'INV-13', name: 'Kit Salsas, Aderezos y Servilletas', cat: 'Insumos', stock: 110, min: 25, unit: 'kits', cost: 5.00 }
+      { id: 'INV-13', name: 'Kit Salsas, Aderezos y Servilletas', cat: 'Insumos', stock: 110, min: 25, unit: 'kits', cost: 5.00 },
     ];
 
+    let billiardConfig = {
+      hourlyRate: 80,
+      mode: 'exact',
+      printers: { Caja: '', Barra: '', Cocina: '' }
+    };
+
     const menuCatalog = [
-      { id: 'M1', name: 'Corona Extra', price: 42, group: 'cervezas', family: 'medias', station: 'Barra', icon: '🍺', bg: 'bg-amber-100', recipe: [{ invId: 'INV-01', qty: 1 }] },
-      { id: 'M2', name: 'Victoria Media', price: 42, group: 'cervezas', family: 'medias', station: 'Barra', icon: '🍻', bg: 'bg-amber-100', recipe: [{ invId: 'INV-02', qty: 1 }] },
-      { id: 'M3', name: 'Michelob Ultra', price: 48, group: 'cervezas', family: 'medias', station: 'Barra', icon: '❄️', bg: 'bg-sky-100', recipe: [{ invId: 'INV-03', qty: 1 }] },
-      { id: 'M4', name: 'Tarro Draft 1L', price: 95, group: 'cervezas', family: 'cubetas', station: 'Barra', icon: '🍺', bg: 'bg-emerald-100', recipe: [{ invId: 'INV-04', qty: 1 }] },
-      { id: 'M5', name: 'Cubeta 6 Cervezas', price: 230, group: 'cervezas', family: 'cubetas', station: 'Barra', icon: '🧊', bg: 'bg-emerald-100', recipe: [{ invId: 'INV-01', qty: 6 }] },
-      { id: 'M6', name: 'Cubeta 10 Cervezas', price: 360, group: 'promos', family: 'cubetas', station: 'Barra', icon: '🏆', bg: 'bg-emerald-200', recipe: [{ invId: 'INV-01', qty: 10 }] },
-      { id: 'M7', name: 'Paloma / Tequila', price: 85, group: 'drinks', family: 'cocteles', station: 'Barra', icon: '🍹', bg: 'bg-pink-100', recipe: [{ invId: 'INV-05', qty: 2 }, { invId: 'INV-12', qty: 1 }] },
-      { id: 'M8', name: 'Whisky Preparado', price: 110, group: 'drinks', family: 'cocteles', station: 'Barra', icon: '🥃', bg: 'bg-pink-100', recipe: [{ invId: 'INV-06', qty: 2 }, { invId: 'INV-12', qty: 1 }] },
-      { id: 'M9', name: 'Clamato Preparado', price: 80, group: 'drinks', family: 'cocteles', station: 'Barra', icon: '🍅', bg: 'bg-rose-100', recipe: [{ invId: 'INV-12', qty: 1 }, { invId: 'INV-13', qty: 1 }] },
-      { id: 'M10', name: 'Refresco Lata', price: 35, group: 'drinks', family: 'cocteles', station: 'Barra', icon: '🥤', bg: 'bg-slate-100', recipe: [{ invId: 'INV-12', qty: 1 }] },
-      { id: 'M11', name: 'Alitas (12 Pzas)', price: 165, group: 'snacks', family: 'alitas', station: 'Cocina', icon: '🍗', bg: 'bg-orange-100', recipe: [{ invId: 'INV-07', qty: 12 }, { invId: 'INV-13', qty: 1 }] },
-      { id: 'M12', name: 'Boneless 250g', price: 155, group: 'snacks', family: 'alitas', station: 'Cocina', icon: '🔥', bg: 'bg-orange-100', recipe: [{ invId: 'INV-08', qty: 1 }, { invId: 'INV-13', qty: 1 }] },
-      { id: 'M13', name: 'Papas Gajo', price: 85, group: 'snacks', family: 'botanas', station: 'Cocina', icon: '🍟', bg: 'bg-yellow-100', recipe: [{ invId: 'INV-09', qty: 1 }, { invId: 'INV-13', qty: 1 }] },
-      { id: 'M14', name: 'Nachos Arrachera', price: 175, group: 'snacks', family: 'botanas', station: 'Cocina', icon: '🧀', bg: 'bg-red-100', recipe: [{ invId: 'INV-11', qty: 1 }, { invId: 'INV-13', qty: 1 }] },
-      { id: 'M15', name: 'Burger Sport Planet', price: 145, group: 'snacks', family: 'botanas', station: 'Cocina', icon: '🍔', bg: 'bg-red-100', recipe: [{ invId: 'INV-10', qty: 1 }, { invId: 'INV-09', qty: 0.5 }] },
-      { id: 'M16', name: 'Combo Partido (Alitas + Cubeta)', price: 490, group: 'promos', family: 'alitas', station: 'Barra/Cocina', icon: '⚽', bg: 'bg-amber-200', recipe: [{ invId: 'INV-01', qty: 10 }, { invId: 'INV-07', qty: 12 }, { invId: 'INV-13', qty: 1 }] }
+      { id: 'SP-E1', name: 'Papas Caseras', price: 80, group: 'snacks', family: 'botanas', station: 'Cocina', icon: '🍟', bg: 'bg-yellow-100', recipe: [] },
+      { id: 'SP-E2', name: 'Papa Carne', price: 120, group: 'snacks', family: 'botanas', station: 'Cocina', icon: '🥔', bg: 'bg-yellow-100', recipe: [] },
+      { id: 'SP-E3', name: 'Carne Seca', price: 140, group: 'snacks', family: 'botanas', station: 'Cocina', icon: '🥩', bg: 'bg-orange-100', recipe: [] },
+      { id: 'SP-E4', name: 'Papas Fritas', price: 80, group: 'snacks', family: 'botanas', station: 'Cocina', icon: '🍟', bg: 'bg-yellow-100', recipe: [] },
+      { id: 'SP-E5', name: 'Papa Nachos', price: 100, group: 'snacks', family: 'botanas', station: 'Cocina', icon: '🧀', bg: 'bg-amber-100', recipe: [] },
+      { id: 'SP-E6', name: 'Tocino Papa Nachos', price: 120, group: 'snacks', family: 'botanas', station: 'Cocina', icon: '🥓', bg: 'bg-orange-100', recipe: [] },
+      { id: 'SP-E7', name: 'Sport Planet Big Nachos', price: 100, group: 'snacks', family: 'botanas', station: 'Cocina', icon: '🧀', bg: 'bg-red-100', recipe: [] },
+      { id: 'SP-E8', name: 'Chicken Big Nachos', price: 130, group: 'snacks', family: 'botanas', station: 'Cocina', icon: '🍗', bg: 'bg-red-100', recipe: [] },
+      { id: 'SP-A1', name: 'Alitas 10 Piezas', price: 140, group: 'snacks', family: 'alitas', station: 'Cocina', icon: '🍗', bg: 'bg-orange-100', recipe: [] },
+      { id: 'SP-A2', name: 'Alitas 20 Piezas', price: 240, group: 'snacks', family: 'alitas', station: 'Cocina', icon: '🔥', bg: 'bg-orange-200', recipe: [] },
+      { id: 'SP-B1', name: 'Boneless 10 Piezas', price: 130, group: 'snacks', family: 'alitas', station: 'Cocina', icon: '🍖', bg: 'bg-amber-100', recipe: [] },
+      { id: 'SP-B2', name: 'Boneless 20 Piezas', price: 240, group: 'snacks', family: 'alitas', station: 'Cocina', icon: '🔥', bg: 'bg-amber-200', recipe: [] },
+      { id: 'SP-H1', name: 'Sport Planet Burger', price: 100, group: 'snacks', family: 'botanas', station: 'Cocina', icon: '🍔', bg: 'bg-red-100', recipe: [] },
+      { id: 'SP-H2', name: 'Sport Planet Doble', price: 140, group: 'snacks', family: 'botanas', station: 'Cocina', icon: '🍔', bg: 'bg-red-200', recipe: [] },
+      { id: 'SP-H3', name: 'Super Beacon', price: 140, group: 'snacks', family: 'botanas', station: 'Cocina', icon: '🥓', bg: 'bg-orange-100', recipe: [] },
+      { id: 'SP-H4', name: 'Texas Burger', price: 140, group: 'snacks', family: 'botanas', station: 'Cocina', icon: '🤠', bg: 'bg-amber-100', recipe: [] },
+      { id: 'SP-C1', name: 'Corona / Bud Light / Victoria (Unidad)', price: 40, group: 'cervezas', family: 'medias', station: 'Barra', icon: '🍺', bg: 'bg-amber-100', recipe: [] },
+      { id: 'SP-C2', name: 'Corona / Bud Light / Victoria (Cubeta)', price: 200, group: 'cervezas', family: 'cubetas', station: 'Barra', icon: '🧊', bg: 'bg-emerald-100', recipe: [] },
+      { id: 'SP-C3', name: 'Corona / Bud Light / Victoria (Cartón)', price: 750, group: 'promos', family: 'cubetas', station: 'Barra', icon: '📦', bg: 'bg-emerald-200', recipe: [] },
+      { id: 'SP-C4', name: 'Modelo Especial / Ultra (Unidad)', price: 45, group: 'cervezas', family: 'medias', station: 'Barra', icon: '🍻', bg: 'bg-sky-100', recipe: [] },
+      { id: 'SP-C5', name: 'Modelo Especial / Ultra (Cubeta)', price: 225, group: 'cervezas', family: 'cubetas', station: 'Barra', icon: '🧊', bg: 'bg-sky-200', recipe: [] },
+      { id: 'SP-C6', name: 'Modelo Especial / Ultra (Cartón)', price: 850, group: 'promos', family: 'cubetas', station: 'Barra', icon: '📦', bg: 'bg-amber-200', recipe: [] },
+      { id: 'SP-D1', name: 'Margaritas (Copa)', price: 70, group: 'drinks', family: 'cocteles', station: 'Barra', icon: '🍹', bg: 'bg-pink-100', recipe: [] },
+      { id: 'SP-D2', name: 'Margaritas (Litro)', price: 120, group: 'drinks', family: 'cocteles', station: 'Barra', icon: '🥂', bg: 'bg-pink-200', recipe: [] },
+      { id: 'SP-D3', name: 'Coladas (Copa)', price: 70, group: 'drinks', family: 'cocteles', station: 'Barra', icon: '🥥', bg: 'bg-amber-100', recipe: [] },
+      { id: 'SP-D4', name: 'Coladas (Litro)', price: 120, group: 'drinks', family: 'cocteles', station: 'Barra', icon: '🍍', bg: 'bg-amber-200', recipe: [] },
+      { id: 'SP-D5', name: 'Suero', price: 60, group: 'drinks', family: 'cocteles', station: 'Barra', icon: '🥤', bg: 'bg-slate-100', recipe: [] },
+      { id: 'SP-D6', name: 'Bloody Mary', price: 70, group: 'drinks', family: 'cocteles', station: 'Barra', icon: '🍅', bg: 'bg-rose-100', recipe: [] },
+      { id: 'SP-D7', name: 'Clamato Preparado (Copa)', price: 70, group: 'drinks', family: 'cocteles', station: 'Barra', icon: '🍅', bg: 'bg-rose-100', recipe: [] },
+      { id: 'SP-D8', name: 'Clamato Preparado (Litro)', price: 120, group: 'drinks', family: 'cocteles', station: 'Barra', icon: '🍻', bg: 'bg-rose-200', recipe: [] },
+      { id: 'SP-D9', name: 'Clamacheve', price: 70, group: 'drinks', family: 'cocteles', station: 'Barra', icon: '🍺', bg: 'bg-red-100', recipe: [] },
+      { id: 'SP-D10', name: 'Arrancador', price: 120, group: 'drinks', family: 'cocteles', station: 'Barra', icon: '⚡', bg: 'bg-red-200', recipe: [] },
+      { id: 'SP-T1', name: 'José Cuervo Especial (Copa)', price: 50, group: 'drinks', family: 'cocteles', station: 'Barra', icon: '🥃', bg: 'bg-yellow-100', recipe: [] },
+      { id: 'SP-T2', name: 'José Cuervo Especial (Litro)', price: 100, group: 'drinks', family: 'cocteles', station: 'Barra', icon: '🥃', bg: 'bg-yellow-200', recipe: [] },
+      { id: 'SP-T3', name: 'Tradicional Reposado (Copa)', price: 60, group: 'drinks', family: 'cocteles', station: 'Barra', icon: '🥃', bg: 'bg-amber-100', recipe: [] },
+      { id: 'SP-T4', name: 'Tradicional Reposado (Litro)', price: 120, group: 'drinks', family: 'cocteles', station: 'Barra', icon: '🥃', bg: 'bg-amber-200', recipe: [] },
+      { id: 'SP-T5', name: 'Dobel Diamante (Copa)', price: 80, group: 'drinks', family: 'cocteles', station: 'Barra', icon: '💎', bg: 'bg-sky-100', recipe: [] },
+      { id: 'SP-T6', name: 'Dobel Diamante (Litro)', price: 160, group: 'drinks', family: 'cocteles', station: 'Barra', icon: '💎', bg: 'bg-sky-200', recipe: [] },
+      { id: 'SP-T7', name: 'Don Julio 70 (Copa)', price: 100, group: 'drinks', family: 'cocteles', station: 'Barra', icon: '✨', bg: 'bg-purple-100', recipe: [] },
+      { id: 'SP-T8', name: 'Don Julio 70 (Litro)', price: 200, group: 'drinks', family: 'cocteles', station: 'Barra', icon: '✨', bg: 'bg-purple-200', recipe: [] },
+      { id: 'SP-V1', name: 'Vodka Azul (Copa)', price: 50, group: 'drinks', family: 'cocteles', station: 'Barra', icon: '🟦', bg: 'bg-blue-100', recipe: [] },
+      { id: 'SP-V2', name: 'Vodka Azul (Litro)', price: 100, group: 'drinks', family: 'cocteles', station: 'Barra', icon: '🟦', bg: 'bg-blue-200', recipe: [] },
+      { id: 'SP-V3', name: 'Vodka Raspberry (Copa)', price: 50, group: 'drinks', family: 'cocteles', station: 'Barra', icon: '🫐', bg: 'bg-indigo-100', recipe: [] },
+      { id: 'SP-V4', name: 'Vodka Raspberry (Litro)', price: 100, group: 'drinks', family: 'cocteles', station: 'Barra', icon: '🫐', bg: 'bg-indigo-200', recipe: [] },
+      { id: 'SP-V5', name: 'Smirnoff Tamarindo (Copa)', price: 55, group: 'drinks', family: 'cocteles', station: 'Barra', icon: '🌶️', bg: 'bg-orange-100', recipe: [] },
+      { id: 'SP-V6', name: 'Smirnoff Tamarindo (Litro)', price: 110, group: 'drinks', family: 'cocteles', station: 'Barra', icon: '🌶️', bg: 'bg-orange-200', recipe: [] },
+      { id: 'SP-V7', name: 'Absolut Azul (Copa)', price: 60, group: 'drinks', family: 'cocteles', station: 'Barra', icon: '🍸', bg: 'bg-sky-100', recipe: [] },
+      { id: 'SP-V8', name: 'Absolut Azul (Litro)', price: 120, group: 'drinks', family: 'cocteles', station: 'Barra', icon: '🍸', bg: 'bg-sky-200', recipe: [] },
+      { id: 'SP-V9', name: 'Absolut Raspberry (Copa)', price: 60, group: 'drinks', family: 'cocteles', station: 'Barra', icon: '🍓', bg: 'bg-pink-100', recipe: [] },
+      { id: 'SP-V10', name: 'Absolut Raspberry (Litro)', price: 120, group: 'drinks', family: 'cocteles', station: 'Barra', icon: '🍓', bg: 'bg-pink-200', recipe: [] },
+      { id: 'SP-R1', name: 'Bacardí Blanco (Copa)', price: 50, group: 'drinks', family: 'cocteles', station: 'Barra', icon: '🥃', bg: 'bg-slate-100', recipe: [] },
+      { id: 'SP-R2', name: 'Bacardí Blanco (Litro)', price: 100, group: 'drinks', family: 'cocteles', station: 'Barra', icon: '🥃', bg: 'bg-slate-200', recipe: [] },
+      { id: 'SP-R3', name: 'Capitán Morgan (Copa)', price: 50, group: 'drinks', family: 'cocteles', station: 'Barra', icon: '🏴‍☠️', bg: 'bg-amber-100', recipe: [] },
+      { id: 'SP-R4', name: 'Capitán Morgan (Litro)', price: 100, group: 'drinks', family: 'cocteles', station: 'Barra', icon: '🏴‍☠️', bg: 'bg-amber-200', recipe: [] },
+      { id: 'SP-R5', name: 'Gin Oso Negro (Copa)', price: 50, group: 'drinks', family: 'cocteles', station: 'Barra', icon: '🍸', bg: 'bg-emerald-100', recipe: [] },
+      { id: 'SP-R6', name: 'Gin Oso Negro (Litro)', price: 100, group: 'drinks', family: 'cocteles', station: 'Barra', icon: '🍸', bg: 'bg-emerald-200', recipe: [] },
+      { id: 'SP-R7', name: 'Gin Bombay Sapphire (Copa)', price: 80, group: 'drinks', family: 'cocteles', station: 'Barra', icon: '🔷', bg: 'bg-blue-100', recipe: [] },
+      { id: 'SP-R8', name: 'Gin Bombay Sapphire (Litro)', price: 160, group: 'drinks', family: 'cocteles', station: 'Barra', icon: '🔷', bg: 'bg-blue-200', recipe: [] },
+      { id: 'SP-BR1', name: 'Azteca de Oro (Copa)', price: 50, group: 'drinks', family: 'cocteles', station: 'Barra', icon: '🥇', bg: 'bg-amber-100', recipe: [] },
+      { id: 'SP-BR2', name: 'Azteca de Oro (Litro)', price: 100, group: 'drinks', family: 'cocteles', station: 'Barra', icon: '🥇', bg: 'bg-amber-200', recipe: [] },
+      { id: 'SP-BR3', name: 'Torres 10 (Copa)', price: 60, group: 'drinks', family: 'cocteles', station: 'Barra', icon: '🥃', bg: 'bg-orange-100', recipe: [] },
+      { id: 'SP-BR4', name: 'Torres 10 (Litro)', price: 120, group: 'drinks', family: 'cocteles', station: 'Barra', icon: '🥃', bg: 'bg-orange-200', recipe: [] },
+      { id: 'SP-BR5', name: 'Cognac Martell VSOP (Copa)', price: 60, group: 'drinks', family: 'cocteles', station: 'Barra', icon: '🥃', bg: 'bg-yellow-100', recipe: [] },
+      { id: 'SP-BR6', name: 'Cognac Martell VSOP (Litro)', price: 120, group: 'drinks', family: 'cocteles', station: 'Barra', icon: '🥃', bg: 'bg-yellow-200', recipe: [] },
+      { id: 'SP-W1', name: 'Passport (Copa)', price: 50, group: 'drinks', family: 'cocteles', station: 'Barra', icon: '🥃', bg: 'bg-amber-100', recipe: [] },
+      { id: 'SP-W2', name: 'Passport (Litro)', price: 100, group: 'drinks', family: 'cocteles', station: 'Barra', icon: '🥃', bg: 'bg-amber-200', recipe: [] },
+      { id: 'SP-W3', name: 'JW Etiqueta Roja (Copa)', price: 60, group: 'drinks', family: 'cocteles', station: 'Barra', icon: '🔴', bg: 'bg-red-100', recipe: [] },
+      { id: 'SP-W4', name: 'JW Etiqueta Roja (Litro)', price: 120, group: 'drinks', family: 'cocteles', station: 'Barra', icon: '🔴', bg: 'bg-red-200', recipe: [] },
+      { id: 'SP-W5', name: 'Jack Daniel’s (Copa)', price: 70, group: 'drinks', family: 'cocteles', station: 'Barra', icon: '🥃', bg: 'bg-stone-100', recipe: [] },
+      { id: 'SP-W6', name: 'Jack Daniel’s (Litro)', price: 140, group: 'drinks', family: 'cocteles', station: 'Barra', icon: '🥃', bg: 'bg-stone-200', recipe: [] },
+      { id: 'SP-W7', name: 'JW Etiqueta Negra (Copa)', price: 80, group: 'drinks', family: 'cocteles', station: 'Barra', icon: '⚫', bg: 'bg-slate-200', recipe: [] },
+      { id: 'SP-W8', name: 'JW Etiqueta Negra (Litro)', price: 160, group: 'drinks', family: 'cocteles', station: 'Barra', icon: '⚫', bg: 'bg-slate-300', recipe: [] },
+      { id: 'SP-W9', name: 'Buchanan’s (Copa)', price: 80, group: 'drinks', family: 'cocteles', station: 'Barra', icon: '🥃', bg: 'bg-amber-100', recipe: [] },
+      { id: 'SP-W10', name: 'Buchanan’s (Litro)', price: 160, group: 'drinks', family: 'cocteles', station: 'Barra', icon: '🥃', bg: 'bg-amber-200', recipe: [] },
+      { id: 'SP-W11', name: 'Chivas Regal (Copa)', price: 80, group: 'drinks', family: 'cocteles', station: 'Barra', icon: '🥃', bg: 'bg-yellow-100', recipe: [] },
+      { id: 'SP-W12', name: 'Chivas Regal (Litro)', price: 160, group: 'drinks', family: 'cocteles', station: 'Barra', icon: '🥃', bg: 'bg-yellow-200', recipe: [] }
     ];
 
     const tables = [
-      { id: 'B1', name: 'Billar 1', zone: 'billiard', running: true, elapsedSec: 3420, startedAtLabel: '18:05', guests: 3, discountPct: 0, orders: [{ uid: 'u1', prodId: 'M5', qty: 1, note: 'Bien fría / Escarchado', sent: true }, { uid: 'u2', prodId: 'M11', qty: 1, note: 'Salsa BBQ', sent: true }] },
-      { id: 'B2', name: 'Billar 2', zone: 'billiard', running: false, elapsedSec: 0, startedAtLabel: '--:--', guests: 2, discountPct: 0, orders: [] },
-      { id: 'B3', name: 'Billar 3', zone: 'billiard', running: true, elapsedSec: 1640, startedAtLabel: '18:35', guests: 4, discountPct: 0, orders: [{ uid: 'u3', prodId: 'M4', qty: 2, note: '', sent: true }] },
-      { id: 'B4', name: 'Billar 4', zone: 'billiard', running: false, elapsedSec: 0, startedAtLabel: '--:--', guests: 2, discountPct: 0, orders: [] },
-      { id: 'B5', name: 'Billar 5', zone: 'billiard', running: false, elapsedSec: 0, startedAtLabel: '--:--', guests: 2, discountPct: 0, orders: [] },
-      { id: 'B6', name: 'Billar 6', zone: 'billiard', running: false, elapsedSec: 0, startedAtLabel: '--:--', guests: 2, discountPct: 0, orders: [] },
-      { id: 'S1', name: 'Pantalla 1', zone: 'salon', running: false, elapsedSec: 0, guests: 4, discountPct: 0, orders: [{ uid: 'u4', prodId: 'M16', qty: 1, note: 'Salsa Búfalo Picante', sent: true }] },
-      { id: 'S2', name: 'Pantalla 2', zone: 'salon', running: false, elapsedSec: 0, guests: 2, discountPct: 0, orders: [] },
-      { id: 'S3', name: 'Pantalla 3', zone: 'salon', running: false, elapsedSec: 0, guests: 2, discountPct: 0, orders: [] },
-      { id: 'S4', name: 'Pantalla 4', zone: 'salon', running: false, elapsedSec: 0, guests: 2, discountPct: 0, orders: [] },
-      { id: 'S5', name: 'Pantalla 5', zone: 'salon', running: false, elapsedSec: 0, guests: 2, discountPct: 0, orders: [] },
-      { id: 'S6', name: 'Pantalla 6', zone: 'salon', running: false, elapsedSec: 0, guests: 2, discountPct: 0, orders: [] },
-      { id: 'S7', name: 'Pantalla 7', zone: 'salon', running: false, elapsedSec: 0, guests: 2, discountPct: 0, orders: [] },
-      { id: 'S8', name: 'Pantalla 8', zone: 'salon', running: false, elapsedSec: 0, guests: 2, discountPct: 0, orders: [] },
-      { id: 'S9', name: 'Pantalla 9', zone: 'salon', running: false, elapsedSec: 0, guests: 2, discountPct: 0, orders: [] },
-      { id: 'S10', name: 'Pantalla 10', zone: 'salon', running: false, elapsedSec: 0, guests: 2, discountPct: 0, orders: [] },
-      { id: 'BAR1', name: 'Barra 1', zone: 'barra', running: false, elapsedSec: 0, guests: 1, discountPct: 0, orders: [] },
-      { id: 'BAR2', name: 'Barra 2', zone: 'barra', running: false, elapsedSec: 0, guests: 1, discountPct: 0, orders: [] },
-      { id: 'BAR3', name: 'Barra 3', zone: 'barra', running: false, elapsedSec: 0, guests: 1, discountPct: 0, orders: [] },
-      { id: 'BAR4', name: 'Barra 4', zone: 'barra', running: false, elapsedSec: 0, guests: 1, discountPct: 0, orders: [] },
-      { id: 'BAR5', name: 'Barra 5', zone: 'barra', running: false, elapsedSec: 0, guests: 1, discountPct: 0, orders: [] },
-      { id: 'BAR6', name: 'Barra 6', zone: 'barra', running: false, elapsedSec: 0, guests: 1, discountPct: 0, orders: [] }
+      { id: 'B1', name: 'Billar 1', zone: 'billiard', running: true, elapsedSec: 3420, startedAtLabel: '18:05', waiterName: 'Mesero Turno 1', guests: 3, discountPct: 0, orders: [{ uid: 'u1', prodId: 'SP-C1', qty: 1, note: 'Bien fría', sent: true }, { uid: 'u2', prodId: 'SP-A1', qty: 1, note: 'Salsa BBQ', sent: true }] },
+      { id: 'B2', name: 'Billar 2', zone: 'billiard', running: false, elapsedSec: 0, startedAtLabel: '--:--', waiterName: '', guests: 2, discountPct: 0, orders: [] },
+      { id: 'B3', name: 'Billar 3', zone: 'billiard', running: true, elapsedSec: 1640, startedAtLabel: '18:35', waiterName: 'Caja Mostrador', guests: 4, discountPct: 0, orders: [{ uid: 'u3', prodId: 'SP-C4', qty: 2, note: '', sent: true }] },
+      { id: 'B4', name: 'Billar 4', zone: 'billiard', running: false, elapsedSec: 0, startedAtLabel: '--:--', waiterName: '', guests: 2, discountPct: 0, orders: [] },
+      { id: 'B5', name: 'Billar 5', zone: 'billiard', running: false, elapsedSec: 0, startedAtLabel: '--:--', waiterName: '', guests: 2, discountPct: 0, orders: [] },
+      { id: 'B6', name: 'Billar 6', zone: 'billiard', running: false, elapsedSec: 0, startedAtLabel: '--:--', waiterName: '', guests: 2, discountPct: 0, orders: [] },
+      { id: 'S1', name: 'Pantalla 1', zone: 'salon', running: false, elapsedSec: 0, waiterName: 'Mesero Turno 1', guests: 4, discountPct: 0, orders: [{ uid: 'u4', prodId: 'SP-A2', qty: 1, note: 'Extra picante', sent: true }] },
+      { id: 'S2', name: 'Pantalla 2', zone: 'salon', running: false, elapsedSec: 0, waiterName: '', guests: 2, discountPct: 0, orders: [] },
+      { id: 'S3', name: 'Pantalla 3', zone: 'salon', running: false, elapsedSec: 0, waiterName: '', guests: 2, discountPct: 0, orders: [] },
+      { id: 'S4', name: 'Pantalla 4', zone: 'salon', running: false, elapsedSec: 0, waiterName: '', guests: 2, discountPct: 0, orders: [] },
+      { id: 'S5', name: 'Pantalla 5', zone: 'salon', running: false, elapsedSec: 0, waiterName: '', guests: 2, discountPct: 0, orders: [] },
+      { id: 'S6', name: 'Pantalla 6', zone: 'salon', running: false, elapsedSec: 0, waiterName: '', guests: 2, discountPct: 0, orders: [] },
+      { id: 'S7', name: 'Pantalla 7', zone: 'salon', running: false, elapsedSec: 0, waiterName: '', guests: 2, discountPct: 0, orders: [] },
+      { id: 'S8', name: 'Pantalla 8', zone: 'salon', running: false, elapsedSec: 0, waiterName: '', guests: 2, discountPct: 0, orders: [] },
+      { id: 'S9', name: 'Pantalla 9', zone: 'salon', running: false, elapsedSec: 0, waiterName: '', guests: 2, discountPct: 0, orders: [] },
+      { id: 'S10', name: 'Pantalla 10', zone: 'salon', running: false, elapsedSec: 0, waiterName: '', guests: 2, discountPct: 0, orders: [] },
+      { id: 'S11', name: 'Pantalla 11', zone: 'salon', running: false, elapsedSec: 0, waiterName: '', guests: 2, discountPct: 0, orders: [] },
+      { id: 'S12', name: 'Pantalla 12', zone: 'salon', running: false, elapsedSec: 0, waiterName: '', guests: 2, discountPct: 0, orders: [] },
+      { id: 'S13', name: 'Pantalla 13', zone: 'salon', running: false, elapsedSec: 0, waiterName: '', guests: 2, discountPct: 0, orders: [] },
+      { id: 'S14', name: 'Pantalla 14', zone: 'salon', running: false, elapsedSec: 0, waiterName: '', guests: 2, discountPct: 0, orders: [] },
+      { id: 'S15', name: 'Pantalla 15', zone: 'salon', running: false, elapsedSec: 0, waiterName: '', guests: 2, discountPct: 0, orders: [] },
+      { id: 'S16', name: 'Pantalla 16', zone: 'salon', running: false, elapsedSec: 0, waiterName: '', guests: 2, discountPct: 0, orders: [] },
+      { id: 'S17', name: 'Pantalla 17', zone: 'salon', running: false, elapsedSec: 0, waiterName: '', guests: 2, discountPct: 0, orders: [] },
+      { id: 'S18', name: 'Pantalla 18', zone: 'salon', running: false, elapsedSec: 0, waiterName: '', guests: 2, discountPct: 0, orders: [] },
+      { id: 'S19', name: 'Pantalla 19', zone: 'salon', running: false, elapsedSec: 0, waiterName: '', guests: 2, discountPct: 0, orders: [] },
+      { id: 'S20', name: 'Pantalla 20', zone: 'salon', running: false, elapsedSec: 0, waiterName: '', guests: 2, discountPct: 0, orders: [] },
+      { id: 'BAR1', name: 'Barra 1', zone: 'barra', running: false, elapsedSec: 0, waiterName: '', guests: 1, discountPct: 0, orders: [] },
+      { id: 'BAR2', name: 'Barra 2', zone: 'barra', running: false, elapsedSec: 0, waiterName: '', guests: 1, discountPct: 0, orders: [] },
+      { id: 'BAR3', name: 'Barra 3', zone: 'barra', running: false, elapsedSec: 0, waiterName: '', guests: 1, discountPct: 0, orders: [] },
+      { id: 'BAR4', name: 'Barra 4', zone: 'barra', running: false, elapsedSec: 0, waiterName: '', guests: 1, discountPct: 0, orders: [] },
+      { id: 'BAR5', name: 'Barra 5', zone: 'barra', running: false, elapsedSec: 0, waiterName: '', guests: 1, discountPct: 0, orders: [] },
+      { id: 'BAR6', name: 'Barra 6', zone: 'barra', running: false, elapsedSec: 0, waiterName: '', guests: 1, discountPct: 0, orders: [] }
     ];
 
     function ensureTableExtraFields() {
@@ -1248,19 +1550,240 @@
         if (typeof t.billiardCut !== 'boolean') t.billiardCut = false;
         if (typeof t.accumulatedBilliardSec !== 'number') t.accumulatedBilliardSec = 0;
         if (typeof t.startedAtLabel !== 'string') t.startedAtLabel = '--:--';
+        if (typeof t.waiterName !== 'string') t.waiterName = '';
       });
+    }
+
+    function assignTableWaiterIfEmpty(tableObj) {
+      if (!tableObj) return;
+      if (!tableObj.waiterName && currentUser && currentUser.name) {
+        tableObj.waiterName = currentUser.name;
+      }
+    }
+
+    let captureMenuGroup = 'all';
+    function closeCaptureMenuModal() {
+      document.getElementById('capture-menu-modal')?.classList.add('hidden');
+    }
+
+    function setCaptureMenuGroup(grp) {
+      captureMenuGroup = grp;
+      updateCaptureGroupButtons();
+      renderCaptureMenuModal();
+    }
+
+    function updateCaptureGroupButtons() {
+      document.querySelectorAll('.cap-grp-btn').forEach(btn => {
+        const active = btn.dataset.capGroup === captureMenuGroup;
+        btn.className = active
+          ? 'cap-grp-btn sr-btn px-2.5 py-1.5 rounded-lg bg-sp-gold text-sp-dark font-extrabold'
+          : 'cap-grp-btn sr-btn px-2.5 py-1.5 rounded-lg bg-white text-slate-900 font-bold';
+      });
+    }
+
+    function openCapturePopupModal() {
+      const t = tables.find(x => x.id === selectedTableId);
+      if (!t) return;
+      captureDraftItems = [];
+      selectedDraftUid = null;
+      captureMenuGroup = 'all';
+      const searchEl = document.getElementById('cap-menu-search');
+      if (searchEl) searchEl.value = '';
+      updateCaptureGroupButtons();
+      renderCaptureMenuModal();
+      document.getElementById('capture-menu-modal')?.classList.remove('hidden');
+      setTimeout(() => document.getElementById('cap-menu-search')?.focus(), 50);
+    }
+
+    function cancelCaptureDraft() {
+      captureDraftItems = [];
+      selectedDraftUid = null;
+      closeCaptureMenuModal();
+      showToast('Captura cancelada', 'gold');
+    }
+
+    function addProductToCaptureDraft(prodId) {
+      const prod = menuCatalog.find(p => p.id === prodId);
+      if (!prod) return;
+      const t = tables.find(x => x.id === selectedTableId);
+      if (t) assignTableWaiterIfEmpty(t);
+      const uid = 'drf-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5);
+      captureDraftItems.push({ uid, prodId, qty: 1, note: '' });
+      selectedDraftUid = uid;
+      renderCaptureMenuModal();
+    }
+
+    function selectDraftRow(uid) {
+      selectedDraftUid = uid;
+      renderCaptureMenuModal();
+    }
+
+    function adjustDraftQty(delta) {
+      const idx = captureDraftItems.findIndex(x => x.uid === selectedDraftUid);
+      if (idx === -1) return;
+      captureDraftItems[idx].qty += delta;
+      if (captureDraftItems[idx].qty <= 0) {
+        captureDraftItems.splice(idx, 1);
+        selectedDraftUid = captureDraftItems.length ? captureDraftItems[captureDraftItems.length - 1].uid : null;
+      }
+      renderCaptureMenuModal();
+    }
+
+    function removeDraftSelected() {
+      if (!selectedDraftUid) return;
+      captureDraftItems = captureDraftItems.filter(x => x.uid !== selectedDraftUid);
+      selectedDraftUid = captureDraftItems.length ? captureDraftItems[captureDraftItems.length - 1].uid : null;
+      renderCaptureMenuModal();
+    }
+
+    function applyDraftModifier(modText) {
+      const row = captureDraftItems.find(x => x.uid === selectedDraftUid);
+      if (!row) {
+        showToast('Selecciona un producto de la ronda para ponerle nota', 'red');
+        return;
+      }
+      row.note = modText;
+      renderCaptureMenuModal();
+    }
+
+    function confirmCaptureDraftAndSend() {
+      const t = tables.find(x => x.id === selectedTableId);
+      if (!t) return;
+      if (captureDraftItems.length === 0) {
+        closeCaptureMenuModal();
+        return;
+      }
+      assignTableWaiterIfEmpty(t);
+
+      const comandaLines = captureDraftItems.map(item => {
+        const p = menuCatalog.find(x => x.id === item.prodId);
+        if (!p) return '';
+        const noteLine = item.note
+          ? '<div style="font-size:10px;font-style:italic;padding-left:6px;">** ' + item.note + '</div>'
+          : '';
+        return (
+          '<div style="border-bottom:1px dotted #000;padding:4px 0;">' +
+            '<div style="display:flex;justify-content:space-between;font-weight:bold;">' +
+              '<span>' + item.qty + 'x ' + p.name + '</span>' +
+              '<span>[' + p.station + ']</span>' +
+            '</div>' +
+            noteLine +
+          '</div>'
+        );
+      }).join('');
+
+      captureDraftItems.forEach(item => {
+        const newUid = 'ord-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5);
+        t.orders.push({
+          uid: newUid,
+          prodId: item.prodId,
+          qty: item.qty,
+          sentQty: item.qty,
+          note: item.note || '',
+          sent: true
+        });
+        selectedOrderRowUid = newUid;
+      });
+
+      const ticketArea = document.getElementById('print-ticket-area');
+      if (ticketArea) {
+        ticketArea.innerHTML =
+          '<div style="text-align:center;border-bottom:1px dashed #000;padding-bottom:6px;margin-bottom:6px;">' +
+            '<p style="font-weight:800;font-size:13px;margin:0;">COMANDA</p>' +
+            '<p style="font-weight:700;font-size:11px;margin:2px 0;">SPORT PLANET DELICIAS</p>' +
+            '<p style="font-size:10px;font-weight:700;margin:2px 0;">MESA: ' + t.name.toUpperCase() + ' • PERS: ' + t.guests + '</p>' +
+            '<p style="font-size:10px;margin:2px 0;">Mesero: ' + (t.waiterName || (currentUser ? currentUser.name : 'Supervisor')) + ' • ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + '</p>' +
+          '</div>' +
+          '<div>' + comandaLines + '</div>';
+      }
+
+      captureDraftItems = [];
+      selectedDraftUid = null;
+      closeCaptureMenuModal();
+      renderAll();
+      sincronizarNubeYRespaldo();
+      setTimeout(() => printActiveTicket('Caja'), 100);
+      showToast('Pedido capturado y comandado a ' + t.name, 'green');
+    }
+
+    function renderCaptureMenuModal() {
+      const modal = document.getElementById('capture-menu-modal');
+      if (!modal || modal.classList.contains('hidden')) return;
+      const t = tables.find(x => x.id === selectedTableId);
+      if (!t) return;
+
+      const query = (document.getElementById('cap-menu-search')?.value || '').trim().toLowerCase();
+      const filtered = menuCatalog.filter(item => {
+        const matchGroup = captureMenuGroup === 'all' || item.group === captureMenuGroup;
+        const matchText = !query || item.name.toLowerCase().includes(query) || item.station.toLowerCase().includes(query);
+        return matchGroup && matchText;
+      });
+
+      const titleEl = document.getElementById('cap-menu-table-name');
+      if (titleEl) titleEl.textContent = t.name;
+
+      const gridEl = document.getElementById('capture-menu-grid');
+      if (gridEl) {
+        gridEl.innerHTML = filtered.length === 0
+          ? '<div class="col-span-full py-8 text-center text-xs text-slate-500">No se encontraron productos.</div>'
+          : filtered.map(prod =>
+              '<button type="button" onclick="addProductToCaptureDraft(\'' + prod.id + '\')" class="sr-btn bg-white hover:bg-amber-50 border-2 border-slate-300 hover:border-sp-gold rounded-xl p-2 flex flex-col justify-between shadow text-left h-[92px]">' +
+                '<div class="w-full flex items-center justify-between gap-1">' +
+                  '<span class="text-base">' + prod.icon + '</span>' +
+                  '<span class="text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-slate-800 text-amber-300">' + prod.station + '</span>' +
+                '</div>' +
+                '<div>' +
+                  '<p class="text-[11px] font-extrabold text-slate-900 leading-tight line-clamp-2">' + prod.name + '</p>' +
+                  '<p class="font-mono font-extrabold text-xs text-emerald-700 mt-0.5">' + formatMoney(prod.price) + '</p>' +
+                '</div>' +
+              '</button>'
+            ).join('');
+      }
+
+      const draftListEl = document.getElementById('cap-draft-list');
+      let draftSubtotal = 0;
+      let draftUnits = 0;
+
+      if (draftListEl) {
+        if (captureDraftItems.length === 0) {
+          draftListEl.innerHTML = '<div class="p-6 text-center text-slate-400">Toca productos de la derecha para armar la comanda de este momento.</div>';
+        } else {
+          draftListEl.innerHTML = captureDraftItems.map(item => {
+            const prod = menuCatalog.find(p => p.id === item.prodId);
+            if (!prod) return '';
+            const lineTotal = prod.price * item.qty;
+            draftSubtotal += lineTotal;
+            draftUnits += item.qty;
+            const isSel = item.uid === selectedDraftUid;
+            const rowClass = isSel ? 'bg-blue-600 text-white font-bold' : 'hover:bg-amber-50 text-slate-900';
+            const noteHtml = item.note ? '<div class="text-[10px] ' + (isSel ? 'text-amber-200' : 'text-blue-700') + ' italic">• ' + item.note + '</div>' : '';
+
+            return (
+              '<div onclick="selectDraftRow(\'' + item.uid + '\')" class="px-2.5 py-1.5 cursor-pointer flex items-center justify-between gap-2 ' + rowClass + '">' +
+                '<div class="min-w-0">' +
+                  '<div class="leading-tight"><span class="font-mono font-extrabold">' + item.qty + 'x</span> ' + prod.name + '</div>' +
+                  noteHtml +
+                '</div>' +
+                '<span class="font-mono font-extrabold shrink-0">' + formatMoney(lineTotal) + '</span>' +
+              '</div>'
+            );
+          }).join('');
+        }
+      }
+
+      document.getElementById('cap-draft-count').textContent = draftUnits + ' ítems';
+      document.getElementById('cap-draft-subtotal').textContent = formatMoney(draftSubtotal);
+
+      const fin = getTableFinancials(t);
+      const totalEl = document.getElementById('cap-menu-running-total');
+      if (totalEl) totalEl.textContent = formatMoney(fin.grandTotal);
     }
 
     ensureTableExtraFields();
 
-    let billiardConfig = {
-      hourlyRate: 120,
-      mode: 'exact',
-      printers: { Caja: '', Barra: '', Cocina: '' }
-    };
     let selectedTableId = 'B1';
     let selectedOrderRowUid = 'u1';
-    let activeMenuGroup = 'all';
+    let activeMenuGroup = 'cervezas';
     let activeSubFamily = 'all';
     let checkoutTipPct = 0;
     let checkoutPayMethod = 'Efectivo';
@@ -1299,6 +1822,61 @@
       toast.textContent = msg;
       container.appendChild(toast);
       setTimeout(() => { toast.style.opacity = '0'; setTimeout(() => toast.remove(), 300); }, 3000);
+    }
+
+    function openNewWalkInAccountModal() {
+      const modal = document.getElementById('walkin-modal');
+      const input = document.getElementById('walkin-name-input');
+      if (!modal || !input) return;
+      const existingCount = tables.filter(t => t.zone === 'walkin').length + 1;
+      input.value = 'Cliente ' + existingCount;
+      modal.classList.remove('hidden');
+      setTimeout(() => { input.focus(); input.select(); }, 50);
+    }
+
+    function closeWalkInModal() {
+      document.getElementById('walkin-modal')?.classList.add('hidden');
+    }
+
+    function createWalkInAccount() {
+      const input = document.getElementById('walkin-name-input');
+      const existingCount = tables.filter(t => t.zone === 'walkin').length + 1;
+      const rawName = (input?.value || '').trim();
+      const label = rawName ? 'Sin Mesa: ' + rawName : 'Sin Mesa #' + existingCount;
+      const newId = 'WALK-' + Date.now().toString().slice(-5);
+
+      tables.push({
+        id: newId,
+        name: label,
+        zone: 'walkin',
+        running: false,
+        elapsedSec: 0,
+        accumulatedBilliardSec: 0,
+        billiardCut: false,
+        startedAtLabel: '--:--',
+        waiterName: currentUser ? currentUser.name : 'Supervisor Principal',
+        guests: 1,
+        discountPct: 0,
+        orders: []
+      });
+
+      closeWalkInModal();
+      selectedTableId = newId;
+      selectedOrderRowUid = null;
+      sincronizarNubeYRespaldo();
+      switchMainView('pos');
+      showToast('Cuenta abierta: ' + label, 'green');
+    }
+
+    function cleanupIfWalkInTable(tableObj) {
+      if (!tableObj || tableObj.zone !== 'walkin') return;
+      const idx = tables.findIndex(x => x.id === tableObj.id);
+      if (idx !== -1) {
+        tables.splice(idx, 1);
+      }
+      if (selectedTableId === tableObj.id) {
+        selectedTableId = tables[0]?.id || 'B1';
+      }
     }
 
     function getCurrentRole() {
@@ -1417,6 +1995,18 @@
       if (typeof action === 'function') {
         action();
       }
+    }
+
+    function handleBackFromPosToTables() {
+      const isMobileModeActive = Boolean(document.getElementById('app-shell')?.classList.contains('mobile-pos-mode'));
+      if (getCurrentRole() === 'Mesero' || isMobileModeActive) {
+        openAuthPinModal(
+          'Ingresa la contraseña de Admin para regresar a Áreas y Mesas.',
+          () => executeSwitchMainView('tables')
+        );
+        return;
+      }
+      executeSwitchMainView('tables');
     }
 
     function applyRoleRestrictionsToUI() {
@@ -1839,6 +2429,7 @@
       target.orders = Array.isArray(origin.orders) ? [...origin.orders] : [];
       target.guests = origin.guests || 2;
       target.discountPct = origin.discountPct || 0;
+      target.waiterName = origin.waiterName || (currentUser ? currentUser.name : 'Supervisor Principal');
 
       if (target.zone === 'billiard') {
         target.elapsedSec = totalBillSec;
@@ -1858,6 +2449,7 @@
       origin.accumulatedBilliardSec = 0;
       origin.billiardCut = false;
       origin.startedAtLabel = '--:--';
+      origin.waiterName = '';
       origin.orders = [];
       origin.discountPct = 0;
       origin.guests = origin.zone === 'barra' ? 1 : 2;
@@ -1889,22 +2481,27 @@
 
     function switchMainView(viewName) {
       const role = getCurrentRole();
+      const isMobileModeActive = Boolean(document.getElementById('app-shell')?.classList.contains('mobile-pos-mode'));
 
       if (role === 'Mesero' && viewName !== 'pos' && viewName !== 'tables') {
         enforceRoleAccess('comandero_movil', () => executeSwitchMainView('pos'));
         return;
       }
 
-      if (viewName === 'inventory' && !enforceRoleAccess('inventario')) {
+      if (viewName === 'tables' && (role === 'Mesero' || isMobileModeActive)) {
+        openAuthPinModal(
+          'Ingresa la contraseña de Admin para regresar a Áreas y Mesas.',
+          () => executeSwitchMainView('tables')
+        );
         return;
       }
 
-      if (viewName === 'inventory' && !isCurrentUserAdmin() && !inventoryUnlocked) {
+      if ((viewName === 'inventory' || viewName === 'inventarios') && !isCurrentUserAdmin() && !inventoryUnlocked) {
         openAuthPinModal(
-          'Ingresa la clave de supervisor o Admin para acceder a Almacén e Insumos.',
+          'Ingresa la contraseña de Admin para acceder a Inventarios.',
           () => {
             inventoryUnlocked = true;
-            executeSwitchMainView('inventory');
+            executeSwitchMainView(viewName);
           }
         );
         return;
@@ -1918,12 +2515,12 @@
       const btnPc = document.getElementById('btn-device-pc');
       const btnMob = document.getElementById('btn-device-mobile');
       if (mode === 'mobile') {
-        shell.classList.add('max-w-[520px]', 'mx-auto', 'border-x-2', 'border-sp-gold', 'mobile-pos-mode');
+        shell.classList.add('max-w-[680px]', 'mx-auto', 'border-x-2', 'border-sp-gold', 'mobile-pos-mode');
         btnMob.className = 'sr-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-blue-600 text-white flex items-center gap-1.5';
         btnPc.className = 'sr-btn px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white flex items-center gap-1.5';
-        showToast('Modo Comandero Móvil (Mesero) activado');
+        showToast('Modo Tablet 7" / Comandero Móvil activado');
       } else {
-        shell.classList.remove('max-w-[520px]', 'max-w-[460px]', 'max-w-[540px]', 'max-w-[600px]', 'mx-auto', 'border-x-2', 'border-sp-gold', 'mobile-pos-mode');
+        shell.classList.remove('max-w-[680px]', 'max-w-[520px]', 'max-w-[460px]', 'max-w-[540px]', 'max-w-[600px]', 'mx-auto', 'border-x-2', 'border-sp-gold', 'mobile-pos-mode');
         btnPc.className = 'sr-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-blue-600 text-white flex items-center gap-1.5';
         btnMob.className = 'sr-btn px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white flex items-center gap-1.5';
         showToast('Modo Caja Fija (Mostrador PC) activado');
@@ -1935,6 +2532,11 @@
       const bGrid = document.getElementById('brunswick-tables-grid');
       const sGrid = document.getElementById('salon-tables-grid');
       const barGrid = document.getElementById('barra-tables-grid');
+      const walkGrid = document.getElementById('walkin-tables-grid');
+      if (walkGrid) walkGrid.innerHTML = '';
+      if (walkGrid && tables.filter(t => t.zone === 'walkin').length === 0) {
+        walkGrid.innerHTML = '<div class="col-span-full text-center text-xs text-slate-400 py-3 border border-dashed border-sp-border rounded-xl">No hay cuentas sin mesa abiertas. Usa <strong>+ Agregar Cuenta Sin Mesa</strong> para crear una.</div>';
+      }
       bGrid.innerHTML = '';
       sGrid.innerHTML = '';
       barGrid.innerHTML = '';
@@ -1948,17 +2550,19 @@
       document.getElementById('map-mode-display').textContent = modeNames[billiardConfig.mode];
 
       tables.forEach(t => {
+        if (!t) return;
         const fin = getTableFinancials(t);
-        const isOccupied = t.running || t.elapsedSec > 0 || (t.accumulatedBilliardSec || 0) > 0 || t.orders.length > 0;
-        if (t.running) activeBilliardCount++;
-        if (isOccupied) {
-          openAccountsCount++;
-          runningRevenue += fin.grandTotal;
-        }
-
-        const totalItems = t.orders.reduce((a, b) => a + b.qty, 0);
+        const ordersArr = Array.isArray(t.orders) ? t.orders : [];
+        const isOccupied = Boolean(
+          t.running ||
+          (Number(t.elapsedSec) || 0) > 0 ||
+          (Number(t.accumulatedBilliardSec) || 0) > 0 ||
+          ordersArr.length > 0
+        );
 
         if (t.zone === 'billiard') {
+          if (t.running) activeBilliardCount++;
+          const totalItems = ordersArr.reduce((a, b) => a + (Number(b.qty) || 0), 0);
           const statusBadge = t.running
             ? '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-sp-gold text-sp-dark animate-pulse shrink-0">● EN JUEGO</span>'
             : isOccupied
@@ -1969,13 +2573,14 @@
           const timerColor = t.running ? 'text-sp-gold' : 'text-white';
           const btnStyle = t.running ? 'bg-sp-red text-white' : 'bg-sp-gold text-sp-dark';
           const btnLabel = t.running ? '⏸ Pausar' : '▶ Iniciar';
+          const ballNum = String(t.id || '').replace('B', '') || '•';
 
           bGrid.innerHTML +=
             '<div onclick="openTableInPos(\'' + t.id + '\')" class="sr-btn cursor-pointer rounded-xl p-1.5 bg-[#3E2212] border-2 ' + outerBorder + ' relative overflow-hidden min-w-0">' +
               '<div class="brunswick-felt rounded-lg p-4 relative flex flex-col justify-between min-h-[175px] gap-2.5 min-w-0">' +
                 '<div class="flex flex-wrap items-center justify-between gap-1.5 z-10 px-0.5 min-w-0">' +
                   '<div class="flex items-center gap-2 min-w-0">' +
-                    '<span class="w-6 h-6 shrink-0 rounded-full bg-white text-sp-dark font-display font-bold text-xs flex items-center justify-center shadow">' + t.id.replace('B', '') + '</span>' +
+                    '<span class="w-6 h-6 shrink-0 rounded-full bg-white text-sp-dark font-display font-bold text-xs flex items-center justify-center shadow">' + ballNum + '</span>' +
                     '<span class="font-display font-bold text-base sm:text-lg uppercase text-white drop-shadow truncate">' + t.name + '</span>' +
                   '</div>' +
                   statusBadge +
@@ -1997,23 +2602,30 @@
               '</div>' +
             '</div>';
         } else {
-          const target = t.zone === 'salon' ? sGrid : barGrid;
-          const cardClass = isOccupied ? 'bg-sp-card border-sp-gold shadow-lg' : 'bg-sp-dark border-sp-border hover:border-slate-500';
-          const dotClass = isOccupied ? 'bg-sp-gold animate-pulse' : 'bg-emerald-500';
-          const statusLabel = isOccupied ? totalItems + ' prod.' : 'Libre';
-          const amountClass = isOccupied ? 'text-sp-gold' : 'text-slate-400';
+          if (isOccupied) {
+            openAccountsCount++;
+            runningRevenue += fin.grandTotal;
+          }
+          const totalItems = ordersArr.reduce((a, b) => a + (Number(b.qty) || 0), 0);
+          const target = t.zone === 'salon' ? sGrid : (t.zone === 'walkin' ? walkGrid : barGrid);
+          if (target) {
+            const cardClass = isOccupied ? 'bg-sp-card border-sp-gold shadow-lg' : 'bg-sp-dark border-sp-border hover:border-slate-500';
+            const dotClass = isOccupied ? 'bg-sp-gold animate-pulse' : 'bg-emerald-500';
+            const statusLabel = isOccupied ? totalItems + ' prod.' : 'Libre';
+            const amountClass = isOccupied ? 'text-sp-gold' : 'text-slate-400';
 
-          target.innerHTML +=
-            '<div onclick="openTableInPos(\'' + t.id + '\')" class="sr-btn cursor-pointer rounded-xl p-3.5 border-2 transition ' + cardClass + ' flex flex-col justify-between min-h-[105px] min-w-0 overflow-hidden">' +
-              '<div class="flex items-center justify-between gap-2 min-w-0">' +
-                '<span class="font-display font-bold text-sm sm:text-base uppercase text-white truncate">' + t.name + '</span>' +
-                '<span class="w-3 h-3 shrink-0 rounded-full ' + dotClass + '"></span>' +
-              '</div>' +
-              '<div class="mt-2.5 flex items-baseline justify-between gap-2 min-w-0">' +
-                '<span class="text-xs text-slate-300 truncate">' + statusLabel + '</span>' +
-                '<span class="font-mono font-extrabold text-sm sm:text-base whitespace-nowrap shrink-0 ' + amountClass + '">' + formatMoney(fin.grandTotal) + '</span>' +
-              '</div>' +
-            '</div>';
+            target.innerHTML +=
+              '<div onclick="openTableInPos(\'' + t.id + '\')" class="sr-btn cursor-pointer rounded-xl p-3.5 border-2 transition ' + cardClass + ' flex flex-col justify-between min-h-[105px] min-w-0 overflow-hidden">' +
+                '<div class="flex items-center justify-between gap-2 min-w-0">' +
+                  '<span class="font-display font-bold text-sm sm:text-base uppercase text-white truncate">' + t.name + '</span>' +
+                  '<span class="w-3 h-3 shrink-0 rounded-full ' + dotClass + '"></span>' +
+                '</div>' +
+                '<div class="mt-2.5 flex items-baseline justify-between gap-2 min-w-0">' +
+                  '<span class="text-xs text-slate-300 truncate">' + statusLabel + '</span>' +
+                  '<span class="font-mono font-extrabold text-sm sm:text-base whitespace-nowrap shrink-0 ' + amountClass + '">' + formatMoney(fin.grandTotal) + '</span>' +
+                '</div>' +
+              '</div>';
+          }
         }
       });
 
@@ -2028,6 +2640,7 @@
       event.stopPropagation();
       const t = tables.find(x => x.id === tableId);
       if (!t) return;
+      assignTableWaiterIfEmpty(t);
       if (!t.running && (!t.startedAtLabel || t.startedAtLabel === '--:--')) {
         t.startedAtLabel = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
       }
@@ -2040,13 +2653,17 @@
     function openTableInPos(tableId) {
       selectedTableId = tableId;
       const t = tables.find(x => x.id === tableId);
+      if (t) assignTableWaiterIfEmpty(t);
       selectedOrderRowUid = t && t.orders.length > 0 ? t.orders[t.orders.length - 1].uid : null;
-      switchMainView('pos');
+      executeSwitchMainView('pos');
     }
+
+    let currentProductsPage = 1;
 
     function selectMenuGroup(group) {
       activeMenuGroup = group;
       activeSubFamily = 'all';
+      currentProductsPage = 1;
       document.querySelectorAll('.grp-btn').forEach(btn => {
         btn.className = btn.dataset.group === group
           ? 'grp-btn sr-btn bg-white border-2 border-sp-navy rounded-md py-1.5 px-1 flex flex-col items-center justify-center shadow min-w-0'
@@ -2055,22 +2672,33 @@
       renderPosProductsGrid();
     }
 
-    function selectSubFamily(family) {
-      activeSubFamily = family;
+    function changeProductsPage(delta) {
+      currentProductsPage += delta;
       renderPosProductsGrid();
     }
 
     function renderPosProductsGrid() {
       const grid = document.getElementById('sr-products-grid');
       if (!grid) return;
+
       const filtered = menuCatalog.filter(item => {
         const matchGroup = activeMenuGroup === 'all' || item.group === activeMenuGroup;
         const matchFam = activeSubFamily === 'all' || item.family === activeSubFamily;
         return matchGroup && matchFam;
       });
 
-      grid.innerHTML = filtered.map(prod =>
-        '<button type="button" onclick="addProductToActiveTable(\'' + prod.id + '\')" class="sr-btn bg-white hover:bg-amber-50 border-2 border-slate-300 hover:border-sp-navy rounded-xl p-2 flex flex-col justify-between shadow-sm text-left min-h-[84px] min-w-0 overflow-hidden">' +
+      const isMobile = Boolean(document.getElementById('app-shell')?.classList.contains('mobile-pos-mode'));
+      const pageSize = isMobile ? 6 : 12;
+      const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+
+      if (currentProductsPage > totalPages) currentProductsPage = totalPages;
+      if (currentProductsPage < 1) currentProductsPage = 1;
+
+      const startIdx = (currentProductsPage - 1) * pageSize;
+      const pageItems = filtered.slice(startIdx, startIdx + pageSize);
+
+      grid.innerHTML = pageItems.map(prod =>
+        '<button type="button" onclick="addProductToActiveTable(\'' + prod.id + '\')" class="sr-btn bg-white hover:bg-amber-50 border-2 border-slate-300 hover:border-sp-navy rounded-xl p-2 flex flex-col justify-between shadow-sm text-left h-[106px] min-w-0 overflow-hidden">' +
           '<div class="w-full h-9 rounded-lg ' + prod.bg + ' flex items-center justify-between gap-1 px-2 min-w-0">' +
             '<span class="text-lg shrink-0">' + prod.icon + '</span>' +
             '<span class="text-[8px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-white/85 text-slate-800 truncate">' + prod.station + '</span>' +
@@ -2081,13 +2709,24 @@
           '</div>' +
         '</button>'
       ).join('');
+
+      const pageLbl = document.getElementById('lbl-prod-page');
+      const prevBtn = document.getElementById('btn-prod-prev');
+      const nextBtn = document.getElementById('btn-prod-next');
+
+      if (pageLbl) {
+        pageLbl.textContent = 'Página ' + currentProductsPage + ' de ' + totalPages + ' (' + filtered.length + ' prod.)';
+      }
+      if (prevBtn) prevBtn.disabled = currentProductsPage <= 1;
+      if (nextBtn) nextBtn.disabled = currentProductsPage >= totalPages;
     }
 
     function addProductToActiveTable(prodId) {
       const t = tables.find(x => x.id === selectedTableId);
       if (!t) return;
+      assignTableWaiterIfEmpty(t);
       const newUid = 'ord-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5);
-      t.orders.push({ uid: newUid, prodId, qty: 1, note: '', sent: true });
+      t.orders.push({ uid: newUid, prodId, qty: 1, sentQty: 0, note: '', sent: false });
       selectedOrderRowUid = newUid;
       renderPosTicket();
       renderOrderPopupModal();
@@ -2249,6 +2888,7 @@
     function toggleSelectedBilliard() {
       const t = tables.find(x => x.id === selectedTableId);
       if (!t || t.zone !== 'billiard') return;
+      assignTableWaiterIfEmpty(t);
       if (!t.running && (!t.startedAtLabel || t.startedAtLabel === '--:--')) {
         t.startedAtLabel = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
       }
@@ -2259,40 +2899,73 @@
 
     function sendOrderToStations() {
       const t = tables.find(x => x.id === selectedTableId);
-      if (!t) return;
-      if (!Array.isArray(t.orders) || t.orders.length === 0) {
-        showToast('No hay productos en la comanda de ' + t.name, 'red');
+      if (!t || !Array.isArray(t.orders)) return;
+      assignTableWaiterIfEmpty(t);
+
+      const pendingItems = t.orders
+        .map(o => {
+          const alreadySent = Number(o.sentQty) || 0;
+          const deltaQty = o.sent ? Math.max(0, o.qty - alreadySent) : o.qty;
+          return { order: o, deltaQty };
+        })
+        .filter(item => item.deltaQty > 0);
+
+      if (pendingItems.length === 0) {
+        showToast('No hay productos nuevos por comandar en ' + t.name, 'gold');
         return;
       }
 
-      t.orders.forEach(o => { o.sent = true; });
-      const comandaLines = t.orders.map(o => {
-        const p = menuCatalog.find(x => x.id === o.prodId);
+      const comandaLines = pendingItems.map(({ order, deltaQty }) => {
+        const p = menuCatalog.find(x => x.id === order.prodId);
         if (!p) return '';
-        const noteLine = o.note ? '<div style="font-size:10px;font-style:italic;padding-left:6px;">** ' + o.note + '</div>' : '';
-        return '<div style="border-bottom:1px dotted #000;padding:4px 0;"><div style="display:flex;justify-content:space-between;font-weight:bold;"><span>' + o.qty + 'x ' + p.name + '</span><span>[' + p.station + ']</span></div>' + noteLine + '</div>';
+        const noteLine = order.note
+          ? '<div style="font-size:10px;font-style:italic;padding-left:6px;">** ' + order.note + '</div>'
+          : '';
+        return (
+          '<div style="border-bottom:1px dotted #000;padding:4px 0;">' +
+            '<div style="display:flex;justify-content:space-between;font-weight:bold;">' +
+              '<span>' + deltaQty + 'x ' + p.name + '</span>' +
+              '<span>[' + p.station + ']</span>' +
+            '</div>' +
+            noteLine +
+          '</div>'
+        );
       }).join('');
+
+      pendingItems.forEach(({ order }) => {
+        order.sent = true;
+        order.sentQty = order.qty;
+      });
 
       const ticketArea = document.getElementById('print-ticket-area');
       if (ticketArea) {
         ticketArea.innerHTML =
           '<div style="text-align:center;border-bottom:1px dashed #000;padding-bottom:6px;margin-bottom:6px;">' +
-            '<p style="font-weight:800;font-size:13px;margin:0;">COMANDA DE SERVICIO</p>' +
+            '<p style="font-weight:800;font-size:13px;margin:0;">COMANDA PARCIAL</p>' +
             '<p style="font-weight:700;font-size:11px;margin:2px 0;">SPORT PLANET DELICIAS</p>' +
             '<p style="font-size:10px;font-weight:700;margin:2px 0;">MESA: ' + t.name.toUpperCase() + ' • PERS: ' + t.guests + '</p>' +
             '<p style="font-size:10px;margin:2px 0;">Hora: ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + '</p>' +
           '</div>' +
           '<div>' + comandaLines + '</div>' +
-          '<p style="text-align:center;border-top:1px dashed #000;padding-top:6px;margin-top:8px;font-size:10px;font-weight:700;">Barra / Cocina</p>';
+          '<p style="text-align:center;border-top:1px dashed #000;padding-top:6px;margin-top:8px;font-size:10px;font-weight:700;">Solo ítems nuevos al momento</p>';
       }
 
       renderPosTicket();
       renderOrderPopupModal();
       sincronizarNubeYRespaldo();
       setTimeout(() => printActiveTicket('Caja'), 100);
-      showToast('Comanda de ' + t.name + ' enviada e impresa', 'green');
+      showToast('Se enviaron ' + pendingItems.length + ' producto(s) nuevo(s) de ' + t.name, 'green');
     }
-
+function switchToQuickWalkIn(tableId) {
+      if (!tableId) return;
+      const target = tables.find(x => x.id === tableId);
+      if (!target) return;
+      selectedTableId = target.id;
+      selectedOrderRowUid = target.orders.length > 0 ? target.orders[target.orders.length - 1].uid : null;
+      renderPosTicket();
+      renderOrderPopupModal();
+      showToast('Cambiaste a ' + target.name, 'gold');
+    }
     function openOrderPopupModal() {
       renderOrderPopupModal();
       document.getElementById('order-popup-modal').classList.remove('hidden');
@@ -2393,6 +3066,75 @@
         recProdSel.innerHTML = menuCatalog.map(p => `<option value="${p.id}" class="bg-sp-dark text-white">${p.name} (${formatMoney(p.price)})</option>`).join('');
         if (prev && menuCatalog.some(p => p.id === prev)) recProdSel.value = prev;
       }
+    }
+
+    function openCategoryInventoryModal() {
+      const modal = document.getElementById('category-inventory-modal');
+      if (!modal) return;
+      renderCategoryInventoryRows();
+      modal.classList.remove('hidden');
+    }
+
+    function closeCategoryInventoryModal() {
+      document.getElementById('category-inventory-modal')?.classList.add('hidden');
+    }
+
+    function renderCategoryInventoryRows() {
+      const cat = document.getElementById('cat-inv-category-select')?.value || 'Bebidas';
+      const rowsEl = document.getElementById('cat-inv-rows');
+      const sumEl = document.getElementById('cat-inv-summary');
+      const items = inventory.filter(i => i.cat === cat);
+      if (sumEl) sumEl.textContent = items.length + ' insumos en ' + cat;
+      if (!rowsEl) return;
+
+      if (items.length === 0) {
+        rowsEl.innerHTML = '<div class="p-6 text-center text-slate-400">No hay insumos en esta categoría.</div>';
+        return;
+      }
+
+      rowsEl.innerHTML = items.map(item =>
+        '<div class="bg-sp-dark border border-sp-border rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">' +
+          '<div class="min-w-0 flex-1">' +
+            '<div class="font-bold text-white truncate">' + item.name + '</div>' +
+            '<div class="text-[10px] text-slate-400 font-mono">Sistema: <strong class="text-emerald-400">' + item.stock + ' ' + item.unit + '</strong> • Costo: ' + formatMoney(item.cost) + '</div>' +
+          '</div>' +
+          '<div class="flex items-center gap-2 shrink-0">' +
+            '<label class="text-[10px] text-slate-300 font-bold">Conteo físico:</label>' +
+            '<input id="cat-count-' + item.id + '" type="number" min="0" step="0.1" value="' + item.stock + '" class="w-24 bg-sp-card border border-sp-gold/60 rounded-lg px-2 py-1.5 font-mono font-extrabold text-sp-gold text-right" />' +
+            '<span class="text-[11px] text-slate-300 w-10">' + item.unit + '</span>' +
+          '</div>' +
+        '</div>'
+      ).join('');
+    }
+
+    function applyCategoryInventoryCount() {
+      const cat = document.getElementById('cat-inv-category-select')?.value || 'Bebidas';
+      const items = inventory.filter(i => i.cat === cat);
+      let impactValue = 0;
+
+      items.forEach(item => {
+        const input = document.getElementById('cat-count-' + item.id);
+        const physicalCount = Math.max(0, Number(input?.value) || 0);
+        const diff = physicalCount - item.stock;
+        if (diff < 0) {
+          totalMermaCost += Math.abs(diff) * item.cost;
+        }
+        impactValue += diff * item.cost;
+        item.stock = Number(physicalCount.toFixed(3));
+      });
+
+      inventoryAuditsLog.unshift({
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        category: cat,
+        user: currentUser ? currentUser.name : 'Supervisor Principal',
+        count: items.length,
+        impact: impactValue
+      });
+
+      closeCategoryInventoryModal();
+      sincronizarNubeYRespaldo();
+      renderAll();
+      showToast('Inventario de "' + cat + '" guardado (' + items.length + ' insumos)', 'green');
     }
 
     function openNewItemModal() {
@@ -2502,7 +3244,7 @@
 
       let totalRecipeCost = 0;
       if (prod.recipe.length === 0) {
-        listEl.innerHTML = '<div class="p-4 text-center text-slate-400 bg-sp-dark rounded-xl border border-sp-border">Este producto aún no tiene insumos asignados. Selecciona uno arriba y pulsa <strong>+ Agregar</strong>.</div>';
+        listEl.innerHTML = '<div class="p-4 text-center text-slate-400 bg-sp-dark rounded-xl border border-sp-border">Este producto aún no tiene insumos asignados. Selecciona uno arriba y pulsa <strong>+ Add</strong>.</div>';
       } else {
         listEl.innerHTML = prod.recipe.map((r, idx) => {
           const inv = inventory.find(i => i.id === r.invId);
@@ -2631,12 +3373,19 @@
           selIndEl.textContent = 'Seleccionado: ' + (p ? p.name : '');
         } else {
           selIndEl.textContent = 'Ningún ítem seleccionado';
+          const quickWalkSel = document.getElementById('pos-walkin-quick-select');
+      if (quickWalkSel) {
+        const walkins = tables.filter(x => x.zone === 'walkin');
+        quickWalkSel.innerHTML =
+          '<option value="">Sin mesa (' + walkins.length + ')</option>' +
+          walkins.map(w => '<option value="' + w.id + '" ' + (w.id === t.id ? 'selected' : '') + '>' + w.name + '</option>').join('');
+      }
         }
       }
 
       if (tbody) {
         if (t.orders.length === 0) {
-          tbody.innerHTML = '<div class="p-6 text-center text-slate-400 text-xs">Toca los productos de la derecha para agregarlos a <strong>' + t.name + '</strong></div>';
+          tbody.innerHTML = '<div class="p-6 text-center text-slate-400 text-xs">Presiona <strong>+ Capturar Pedido</strong> para agregar productos a <strong>' + t.name + '</strong></div>';
         } else {
           tbody.innerHTML = t.orders.map(o => {
             const p = menuCatalog.find(x => x.id === o.prodId);
@@ -2793,7 +3542,7 @@
       recalcSeparateAccounts();
     }
 
-  function recalcSeparateAccounts() {
+    function recalcSeparateAccounts() {
       const enabled = Boolean(document.getElementById('chk-separate-enabled')?.checked);
       if (!enabled || separateAccountsState.length === 0) return;
 
@@ -2847,6 +3596,7 @@
         const totalAcc = subtotalAcc * (1 + tipPct / 100);
         acc.computedTotal = totalAcc;
         acc.computedBillSec = accBillSec;
+        acc.computedFoodAmt = foodAmt * discFactor * (1 + tipPct / 100);
 
         const orderSelectorsHtml = t.orders.map(o => {
           const prod = menuCatalog.find(p => p.id === o.prodId);
@@ -2910,15 +3660,23 @@
         }
       });
 
-      const billPart = calcBilliardCost(acc.computedBillSec || 0);
+      const billSecPart = Number(acc.computedBillSec) || 0;
+      const billPart = calcBilliardCost(billSecPart);
+      const foodPart = Math.max(0, paidAmount - billPart);
+      const waiterLabel = t.waiterName || (currentUser ? currentUser.name : 'Supervisor Principal');
+
       salesLog.unshift({
         folio: 'SP-' + String(salesLog.length + 101),
         table: t.name + ' (' + acc.label + ')',
-        employee: currentUser ? currentUser.name : 'Supervisor Principal',
+        tableId: t.id,
+        waiter: waiterLabel,
+        employee: currentUser ? currentUser.name : waiterLabel,
         role: getCurrentRole(),
         method,
         total: paidAmount,
+        foodPart,
         billiardPart: billPart,
+        billiardSec: billSecPart,
         cogs: 0,
         profit: paidAmount * 0.65
       });
@@ -2935,16 +3693,18 @@
         t.accumulatedBilliardSec = 0;
         t.billiardCut = false;
         t.startedAtLabel = '--:--';
+        t.waiterName = '';
         t.orders = [];
         t.discountPct = 0;
         separateAccountsState = [];
         const sepChk = document.getElementById('chk-separate-enabled');
         if (sepChk) sepChk.checked = false;
         document.getElementById('chk-separate-controls')?.classList.add('hidden');
+        cleanupIfWalkInTable(t);
         closeCheckoutModal();
         renderAll();
         showToast('Todas las cuentas separadas de ' + t.name + ' fueron cobradas. Mesa libre.', 'green');
-        switchMainView('tables');
+        executeSwitchMainView('tables');
       }
     }
 
@@ -2996,6 +3756,7 @@
       document.getElementById('chk-split-input').value = 1;
       document.getElementById('chk-cash-received').value = Math.ceil(fin.grandTotal / 50) * 50;
       document.getElementById('checkout-modal').classList.remove('hidden');
+      selectCheckoutPay('Efectivo');
       recalcCheckout();
     }
 
@@ -3010,87 +3771,61 @@
           ? 'chk-tip-btn px-2 py-0.5 rounded bg-sp-gold text-sp-dark font-bold'
           : 'chk-tip-btn px-2 py-0.5 rounded bg-sp-card text-white';
       });
-      recalcSeparateAccounts();
       recalcCheckout();
+      recalcSeparateAccounts();
     }
 
     function selectCheckoutPay(method) {
       checkoutPayMethod = method;
-      document.querySelectorAll('.chk-pay-btn').forEach(b => {
-        b.className = b.id === 'chk-pay-' + method
+      ['Efectivo', 'Tarjeta', 'Transferencia'].forEach(m => {
+        const btn = document.getElementById('chk-pay-' + m);
+        btn.className = m === method
           ? 'chk-pay-btn py-2 rounded-xl font-bold bg-sp-gold text-sp-dark'
           : 'chk-pay-btn py-2 rounded-xl font-bold bg-sp-card text-white border border-sp-border';
       });
       document.getElementById('chk-cash-box').style.display = method === 'Efectivo' ? 'block' : 'none';
+      recalcCheckout();
     }
 
     function recalcCheckout() {
       const t = tables.find(x => x.id === selectedTableId);
+      if (!t) return;
       const fin = getTableFinancials(t);
-      const tipAmt = fin.grandTotal * (checkoutTipPct / 100);
-      const totalWithTip = fin.grandTotal + tipAmt;
+      const totalWithTip = fin.grandTotal * (1 + checkoutTipPct / 100);
       const splitCount = Math.max(1, Number(document.getElementById('chk-split-input').value) || 1);
-      const received = Number(document.getElementById('chk-cash-received').value) || 0;
-      const changeDue = Math.max(0, received - totalWithTip);
+      const perPerson = totalWithTip / splitCount;
 
       document.getElementById('chk-subtotal').textContent = formatMoney(fin.grandTotal);
       document.getElementById('chk-grand-total').textContent = formatMoney(totalWithTip);
-      document.getElementById('chk-change-due').textContent = formatMoney(changeDue);
 
-      const splitRow = document.getElementById('chk-split-result');
+      const splitRes = document.getElementById('chk-split-result');
       if (splitCount > 1) {
-        splitRow.classList.remove('hidden');
-        document.getElementById('chk-per-person').textContent = formatMoney(totalWithTip / splitCount) + ' c/u';
+        splitRes.classList.remove('hidden');
+        document.getElementById('chk-per-person').textContent = formatMoney(perPerson);
       } else {
-        splitRow.classList.add('hidden');
+        splitRes.classList.add('hidden');
       }
 
-      const itemsLines = t.orders.map(o => {
-        const p = menuCatalog.find(x => x.id === o.prodId);
-        if (!p) return '';
-        return '<div class="flex justify-between"><span>' + o.qty + 'x ' + p.name + '</span><span>' + formatMoney(p.price * o.qty) + '</span></div>';
-      }).join('');
-
-      const billiardLine = fin.billiardCost > 0
-        ? '<div class="flex justify-between font-bold"><span>Renta Billar (' + formatTime(fin.totalBilliardSec) + ')</span><span>' + formatMoney(fin.billiardCost) + '</span></div>'
-        : '';
-
-      const discLine = fin.discountAmt > 0
-        ? '<div class="flex justify-between"><span>DESCUENTO:</span><span>-' + formatMoney(fin.discountAmt) + '</span></div>'
-        : '';
-
-      const cashLine = checkoutPayMethod === 'Efectivo'
-        ? '<span>Cambio: ' + formatMoney(changeDue) + '</span>'
-        : '';
-
-      document.getElementById('print-ticket-area').innerHTML =
-        '<div class="text-center border-b border-dashed border-black pb-2 mb-2">' +
-          '<p class="font-extrabold text-sm">SPORT PLANET DELICIAS</p>' +
-          '<p class="text-[9px] font-bold">BILLAR • PANTALLAS GIGANTES • SNACKS Y DRINKS</p>' +
-          '<p class="text-[10px]">Blvd. Gómez Morin 406 Ote., Delicias, Chih.</p>' +
-          '<p class="text-[10px]">Tel: 639 123 5256 • 6:00 PM - 2:00 AM</p>' +
-          '<p class="text-[10px] mt-1 font-bold">CUENTA: ' + t.name.toUpperCase() + ' • ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + '</p>' +
-        '</div>' +
-        '<div class="space-y-1 border-b border-dashed border-black pb-2 mb-2">' + billiardLine + itemsLines + '</div>' +
-        '<div class="space-y-0.5 text-right">' +
-          '<div class="flex justify-between"><span>SUBTOTAL:</span><span>' + formatMoney(fin.foodSubtotal + fin.billiardCost) + '</span></div>' +
-          discLine +
-          '<div class="flex justify-between"><span>PROPINA (' + checkoutTipPct + '%):</span><span>' + formatMoney(tipAmt) + '</span></div>' +
-          '<div class="flex justify-between font-extrabold text-xs border-t border-black pt-1"><span>TOTAL MXN:</span><span>' + formatMoney(totalWithTip) + '</span></div>' +
-          '<div class="flex justify-between text-[10px] pt-1"><span>Pago: ' + checkoutPayMethod + '</span>' + cashLine + '</div>' +
-        '</div>' +
-        '<p class="text-center border-t border-dashed border-black pt-2 mt-2 text-[10px] font-bold">¡Gracias por tu visita!<br/>Sport Planet Delicias 🎱🍻</p>';
+      const cashRec = Number(document.getElementById('chk-cash-received').value) || 0;
+      const changeDue = Math.max(0, cashRec - totalWithTip);
+      const changeEl = document.getElementById('chk-change-due');
+      changeEl.textContent = formatMoney(changeDue);
+      changeEl.className = cashRec < totalWithTip && checkoutPayMethod === 'Efectivo'
+        ? 'font-mono font-extrabold text-lg text-rose-400'
+        : 'font-mono font-extrabold text-lg text-sp-gold';
     }
 
     function finalizeTableCheckout() {
       const t = tables.find(x => x.id === selectedTableId);
       if (!t) return;
-      const fin = getTableFinancials(t);
-      const tipAmt = fin.grandTotal * (checkoutTipPct / 100);
-      const totalPaid = fin.grandTotal + tipAmt;
 
-      recalcCheckout();
-      printActiveTicket('Caja');
+      if (t.zone === 'billiard' && !billiardBallsVerified) {
+        showToast('Debes confirmar la recepción del juego de bolas de billar antes de cobrar.', 'red');
+        return;
+      }
+
+      const fin = getTableFinancials(t);
+      const totalPaid = fin.grandTotal * (1 + checkoutTipPct / 100);
 
       t.orders.forEach(o => {
         const prod = menuCatalog.find(p => p.id === o.prodId);
@@ -3102,76 +3837,112 @@
         }
       });
 
+      const folio = 'SP-' + String(salesLog.length + 101);
+      const profit = totalPaid - fin.cogs;
+      const waiterLabel = t.waiterName || (currentUser ? currentUser.name : 'Supervisor Principal');
+
       salesLog.unshift({
-        folio: 'SP-' + String(salesLog.length + 101),
+        folio,
         table: t.name,
-        employee: currentUser ? currentUser.name : 'Supervisor Principal',
+        tableId: t.id,
+        waiter: waiterLabel,
+        employee: currentUser ? currentUser.name : waiterLabel,
         role: getCurrentRole(),
         method: checkoutPayMethod,
         total: totalPaid,
+        foodPart: fin.foodSubtotal,
         billiardPart: fin.billiardCost,
+        billiardSec: fin.totalBilliardSec,
         cogs: fin.cogs,
-        profit: totalPaid - fin.cogs
+        profit
       });
+
+      const itemsHtml = t.orders.map(o => {
+        const p = menuCatalog.find(x => x.id === o.prodId);
+        if (!p) return '';
+        return '<div style="display:flex;justify-content:space-between;margin:3px 0;"><span>' + o.qty + 'x ' + p.name + '</span><span>' + (p.price * o.qty).toFixed(2) + '</span></div>';
+      }).join('');
+
+      document.getElementById('print-ticket-area').innerHTML =
+        '<div style="text-align:center;border-bottom:1px dashed #000;padding-bottom:6px;margin-bottom:6px;">' +
+          '<p style="font-weight:800;font-size:13px;margin:0;">SPORT PLANET DELICIAS</p>' +
+          '<p style="font-size:10px;margin:2px 0;">Blvd. Gómez Morin 406 Ote., Delicias, Chih.</p>' +
+          '<p style="font-size:10px;font-weight:700;margin:2px 0;">Folio: ' + folio + ' • ' + t.name + ' • Mesero: ' + waiterLabel + '</p>' +
+        '</div>' +
+        '<div>' + itemsHtml + '</div>' +
+        (fin.billiardCost > 0
+          ? '<div style="display:flex;justify-content:space-between;border-top:1px dashed #000;padding-top:4px;margin-top:4px;"><span>Billar (' + formatTime(fin.totalBilliardSec) + ')</span><span>' + fin.billiardCost.toFixed(2) + '</span></div>'
+          : '') +
+        '<div style="display:flex;justify-content:space-between;font-weight:800;font-size:13px;border-top:1px dashed #000;padding-top:6px;margin-top:6px;">' +
+          '<span>TOTAL (' + checkoutPayMethod + ')</span><span>' + totalPaid.toFixed(2) + '</span>' +
+        '</div>' +
+        '<p style="text-align:center;font-size:10px;margin-top:8px;">¡Gracias por su visita!</p>';
 
       t.running = false;
       t.elapsedSec = 0;
       t.accumulatedBilliardSec = 0;
       t.billiardCut = false;
       t.startedAtLabel = '--:--';
+      t.waiterName = '';
       t.orders = [];
       t.discountPct = 0;
+      selectedOrderRowUid = null;
 
+      cleanupIfWalkInTable(t);
       closeCheckoutModal();
       sincronizarNubeYRespaldo();
-      showToast('Cuenta de ' + t.name + ' cobrada (' + formatMoney(totalPaid) + ') y ticket enviado', 'green');
-      switchMainView('tables');
+      renderAll();
+      setTimeout(() => printActiveTicket('Caja'), 150);
+      showToast('Cuenta ' + folio + ' cobrada por ' + formatMoney(totalPaid), 'green');
+      executeSwitchMainView('tables');
     }
 
     function renderInventory() {
-      const search = (document.getElementById('inv-search-input')?.value || '').toLowerCase();
+      const q = (document.getElementById('inv-search-input')?.value || '').toLowerCase();
       const cat = document.getElementById('inv-cat-select')?.value || 'all';
       const tbody = document.getElementById('inventory-tbody');
       if (!tbody) return;
 
-      let totalStockValue = 0;
-      let lowStockCount = 0;
-
-      inventory.forEach(item => {
-        totalStockValue += item.stock * item.cost;
-        if (item.stock <= item.min) lowStockCount++;
+      let totalValue = 0;
+      let lowCount = 0;
+      inventory.forEach(i => {
+        totalValue += i.stock * i.cost;
+        if (i.stock <= i.min) lowCount++;
       });
 
-      document.getElementById('inv-kpi-value').textContent = formatMoney(totalStockValue);
-      document.getElementById('inv-kpi-low').textContent = lowStockCount + ' Insumos';
+      document.getElementById('inv-kpi-value').textContent = formatMoney(totalValue);
+      document.getElementById('inv-kpi-low').textContent = lowCount;
       document.getElementById('inv-kpi-merma').textContent = formatMoney(totalMermaCost);
 
       const badge = document.getElementById('badge-low-stock');
-      if (lowStockCount > 0) {
-        badge.textContent = lowStockCount;
+      if (lowCount > 0) {
+        badge.textContent = lowCount;
         badge.classList.remove('hidden');
       } else {
         badge.classList.add('hidden');
       }
 
       const filtered = inventory.filter(i => {
-        const matchSearch = i.name.toLowerCase().includes(search) || i.id.toLowerCase().includes(search);
         const matchCat = cat === 'all' || i.cat === cat;
-        return matchSearch && matchCat;
+        const matchQ = !q || i.name.toLowerCase().includes(q) || i.id.toLowerCase().includes(q);
+        return matchCat && matchQ;
       });
 
       tbody.innerHTML = filtered.map(i => {
         const isLow = i.stock <= i.min;
+        const statusBadge = isLow
+          ? '<span class="px-2 py-0.5 rounded-full bg-rose-900/80 text-rose-200 font-extrabold text-[10px]">BAJO MÍNIMO</span>'
+          : '<span class="px-2 py-0.5 rounded-full bg-emerald-900/80 text-emerald-300 font-extrabold text-[10px]">ÓPTIMO</span>';
         return (
-          '<tr class="hover:bg-sp-card/60">' +
+          '<tr class="' + (isLow ? 'bg-rose-950/25' : '') + '">' +
             '<td class="p-3 font-mono text-slate-400">' + i.id + '</td>' +
             '<td class="p-3 font-bold text-white">' + i.name + '</td>' +
             '<td class="p-3 text-slate-300">' + i.cat + '</td>' +
-            '<td class="p-3 font-mono font-extrabold ' + (isLow ? 'text-sp-red' : 'text-emerald-400') + '">' + i.stock + ' ' + i.unit + '</td>' +
+            '<td class="p-3 font-mono font-extrabold ' + (isLow ? 'text-rose-400' : 'text-emerald-400') + '">' + i.stock + ' ' + i.unit + '</td>' +
             '<td class="p-3 font-mono text-slate-400">' + i.min + ' ' + i.unit + '</td>' +
-            '<td class="p-3 font-mono text-slate-200">' + formatMoney(i.cost) + '</td>' +
-            '<td class="p-3 font-mono font-bold text-white">' + formatMoney(i.stock * i.cost) + '</td>' +
-            '<td class="p-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ' + (isLow ? 'bg-sp-red text-white' : 'bg-emerald-900/70 text-emerald-300') + '">' + (isLow ? 'STOCK CRÍTICO' : 'ÓPTIMO') + '</span></td>' +
+            '<td class="p-3 font-mono">' + formatMoney(i.cost) + '</td>' +
+            '<td class="p-3 font-mono font-bold text-sp-gold">' + formatMoney(i.stock * i.cost) + '</td>' +
+            '<td class="p-3">' + statusBadge + '</td>' +
           '</tr>'
         );
       }).join('');
@@ -3179,49 +3950,66 @@
 
     function renderInventariosModule() {
       const catGrid = document.getElementById('invmod-categories-grid');
+      const auditsTbody = document.getElementById('invmod-audits-tbody');
       const empTbody = document.getElementById('invmod-employees-tbody');
       const tblTbody = document.getElementById('invmod-tables-tbody');
       const billTbody = document.getElementById('invmod-billiard-tbody');
       if (!catGrid || !empTbody || !tblTbody || !billTbody) return;
 
       const selectedCat = document.getElementById('invmod-cat-filter')?.value || 'all';
-      const cats = selectedCat === 'all' ? ['Bebidas', 'Alimentos', 'Insumos'] : [selectedCat];
+      const categories = selectedCat === 'all' ? ['Bebidas', 'Alimentos', 'Insumos'] : [selectedCat];
 
-      catGrid.innerHTML = cats.map(c => {
-        const items = inventory.filter(i => i.cat === c);
-        const totalVal = items.reduce((acc, i) => acc + (i.stock * i.cost), 0);
+      catGrid.innerHTML = categories.map(catName => {
+        const items = inventory.filter(i => i.cat === catName);
+        const totalUnits = items.reduce((a, b) => a + (Number(b.stock) || 0), 0);
+        const totalVal = items.reduce((a, b) => a + (Number(b.stock) || 0) * (Number(b.cost) || 0), 0);
         const lowItems = items.filter(i => i.stock <= i.min).length;
+
         return (
-          '<div class="bg-sp-card border border-sp-border rounded-xl p-3.5 space-y-1">' +
+          '<div class="bg-sp-dark border border-sp-border rounded-xl p-3.5 space-y-1.5">' +
             '<div class="flex items-center justify-between">' +
-              '<span class="font-display text-lg font-extrabold uppercase text-sp-gold">' + c + '</span>' +
-              '<span class="text-[11px] font-mono text-slate-300">' + items.length + ' insumos</span>' +
+              '<span class="font-display text-lg font-extrabold uppercase text-white">' + catName + '</span>' +
+              '<span class="px-2 py-0.5 rounded bg-sp-card text-sp-gold font-mono font-bold text-[11px]">' + items.length + ' insumos</span>' +
             '</div>' +
-            '<div class="font-mono text-xl font-extrabold text-emerald-400">' + formatMoney(totalVal) + '</div>' +
-            '<div class="text-[11px] ' + (lowItems > 0 ? 'text-rose-400 font-bold' : 'text-slate-400') + '">' + lowItems + ' bajo mínimo</div>' +
+            '<div class="flex justify-between text-slate-300"><span>Existencia total:</span><strong class="font-mono text-emerald-400">' + totalUnits + '</strong></div>' +
+            '<div class="flex justify-between text-slate-300"><span>Valor inventario:</span><strong class="font-mono text-sp-gold">' + formatMoney(totalVal) + '</strong></div>' +
+            '<div class="flex justify-between text-slate-300"><span>Bajo mínimo:</span><strong class="font-mono ' + (lowItems > 0 ? 'text-rose-400' : 'text-emerald-400') + '">' + lowItems + '</strong></div>' +
           '</div>'
         );
       }).join('');
 
-      const empMap = new Map();
+      if (auditsTbody) {
+        auditsTbody.innerHTML = inventoryAuditsLog.length === 0
+          ? '<tr><td colspan="5" class="p-3 text-center text-slate-400">Aún no se han realizado conteos por categoría en este turno.</td></tr>'
+          : inventoryAuditsLog.map(a =>
+              '<tr>' +
+                '<td class="p-2.5 font-mono text-slate-400">' + a.time + '</td>' +
+                '<td class="p-2.5 font-bold text-sp-gold">' + a.category + '</td>' +
+                '<td class="p-2.5 text-white">' + a.user + '</td>' +
+                '<td class="p-2.5 font-mono">' + a.count + '</td>' +
+                '<td class="p-2.5 font-mono font-bold ' + (a.impact < 0 ? 'text-rose-400' : 'text-emerald-400') + '">' + formatMoney(a.impact) + '</td>' +
+              '</tr>'
+            ).join('');
+      }
+
+      const empStats = {};
       systemUsers.forEach(u => {
-        empMap.set(u.name, { name: u.name, role: u.role, tickets: 0, total: 0 });
+        empStats[u.name] = { name: u.name, role: u.role, tickets: 0, total: 0 };
       });
       salesLog.forEach(s => {
-        const empName = s.employee || 'Supervisor Principal';
-        if (!empMap.has(empName)) {
-          empMap.set(empName, { name: empName, role: s.role || 'Admin', tickets: 0, total: 0 });
+        const key = s.employee || s.waiter || 'Supervisor Principal';
+        if (!empStats[key]) {
+          empStats[key] = { name: key, role: s.role || 'Admin', tickets: 0, total: 0 };
         }
-        const entry = empMap.get(empName);
-        entry.tickets += 1;
-        entry.total += Number(s.total) || 0;
+        empStats[key].tickets += 1;
+        empStats[key].total += Number(s.total) || 0;
       });
 
-      empTbody.innerHTML = Array.from(empMap.values()).map(e =>
+      empTbody.innerHTML = Object.values(empStats).map(e =>
         '<tr>' +
           '<td class="p-2.5 font-bold text-white">' + e.name + '</td>' +
-          '<td class="p-2.5 text-sky-300 font-bold">' + e.role + '</td>' +
-          '<td class="p-2.5 font-mono text-slate-200">' + e.tickets + '</td>' +
+          '<td class="p-2.5 text-slate-300">' + e.role + '</td>' +
+          '<td class="p-2.5 font-mono">' + e.tickets + '</td>' +
           '<td class="p-2.5 font-mono font-bold text-emerald-400">' + formatMoney(e.total) + '</td>' +
         '</tr>'
       ).join('');
@@ -3230,12 +4018,14 @@
       tblTbody.innerHTML = nonBilliard.map(t => {
         const fin = getTableFinancials(t);
         const busy = isTableBusy(t);
-        const areaLabel = t.zone === 'salon' ? 'Salón / Pantalla' : 'Barra';
+        const areaLabel = t.zone === 'salon' ? 'Salón' : (t.zone === 'barra' ? 'Barra' : 'Sin Mesa');
         return (
           '<tr>' +
             '<td class="p-2.5 font-bold text-white">' + t.name + '</td>' +
             '<td class="p-2.5 text-slate-300">' + areaLabel + '</td>' +
-            '<td class="p-2.5"><span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ' + (busy ? 'bg-amber-500/20 text-sp-gold' : 'bg-emerald-900/60 text-emerald-300') + '">' + (busy ? 'Ocupada' : 'Libre') + '</span></td>' +
+            '<td class="p-2.5">' + (busy
+              ? '<span class="px-2 py-0.5 rounded bg-amber-900/70 text-amber-300 font-bold text-[10px]">OCUPADA</span>'
+              : '<span class="px-2 py-0.5 rounded bg-emerald-900/70 text-emerald-300 font-bold text-[10px]">LIBRE</span>') + '</td>' +
             '<td class="p-2.5 font-mono font-bold text-sp-gold">' + formatMoney(fin.grandTotal) + '</td>' +
           '</tr>'
         );
@@ -3244,17 +4034,40 @@
       const billiardTables = tables.filter(t => t.zone === 'billiard');
       billTbody.innerHTML = billiardTables.map(t => {
         const fin = getTableFinancials(t);
-        const estado = t.running ? 'En juego' : (isTableBusy(t) ? 'Pausada' : 'Libre');
+        const estado = t.running ? 'EN JUEGO' : ((t.elapsedSec || 0) > 0 ? 'PAUSADA' : 'LIBRE');
         return (
           '<tr>' +
             '<td class="p-2.5 font-bold text-white">' + t.name + '</td>' +
-            '<td class="p-2.5 font-bold ' + (t.running ? 'text-sp-gold' : 'text-slate-300') + '">' + estado + '</td>' +
-            '<td class="p-2.5 font-mono text-sky-300">' + (t.startedAtLabel || '--:--') + '</td>' +
-            '<td class="p-2.5 font-mono font-bold text-white">' + formatTime(fin.totalBilliardSec) + '</td>' +
-            '<td class="p-2.5 font-mono font-extrabold text-emerald-400">' + formatMoney(fin.billiardCost) + '</td>' +
+            '<td class="p-2.5 font-bold ' + (t.running ? 'text-emerald-400' : 'text-slate-300') + '">' + estado + '</td>' +
+            '<td class="p-2.5 font-mono text-slate-300">' + (t.startedAtLabel || '--:--') + '</td>' +
+            '<td class="p-2.5 font-mono text-sp-gold">' + formatTime(t.elapsedSec) + '</td>' +
+            '<td class="p-2.5 font-mono font-bold text-emerald-400">' + formatMoney(fin.billiardCost) + '</td>' +
           '</tr>'
         );
       }).join('');
+    }
+
+    function openMermaModal() {
+      syncAllSelects();
+      document.getElementById('merma-modal').classList.remove('hidden');
+    }
+
+    function closeMermaModal() {
+      document.getElementById('merma-modal').classList.add('hidden');
+    }
+
+    function confirmMerma() {
+      const id = document.getElementById('merma-item-select').value;
+      const qty = Math.max(1, Number(document.getElementById('merma-qty-input').value) || 1);
+      const item = inventory.find(i => i.id === id);
+      if (!item) return;
+      const actualDeduct = Math.min(item.stock, qty);
+      item.stock = Number((item.stock - actualDeduct).toFixed(3));
+      totalMermaCost += actualDeduct * item.cost;
+      closeMermaModal();
+      sincronizarNubeYRespaldo();
+      renderAll();
+      showToast('Merma registrada: -' + actualDeduct + ' ' + item.unit + ' de ' + item.name, 'gold');
     }
 
     function submitPurchase() {
@@ -3264,26 +4077,27 @@
       const unitCost = Math.max(0, Number(document.getElementById('pur-cost-input').value) || 0);
       const payment = document.getElementById('pur-pay-select').value;
 
-      const inv = inventory.find(i => i.id === itemId);
-      if (!inv) return;
+      const item = inventory.find(i => i.id === itemId);
+      if (!item || qty <= 0) return;
 
-      const prevValue = inv.stock * inv.cost;
-      const addedValue = qty * unitCost;
-      inv.stock += qty;
-      inv.cost = Number(((prevValue + addedValue) / inv.stock).toFixed(2));
+      const totalPurchase = qty * unitCost;
+      const currentVal = item.stock * item.cost;
+      const newStock = item.stock + qty;
+      item.cost = newStock > 0 ? (currentVal + totalPurchase) / newStock : unitCost;
+      item.stock = newStock;
 
       purchasesLog.unshift({
         time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         supplier,
-        itemName: inv.name,
-        qty: qty + ' ' + inv.unit,
-        total: addedValue,
+        itemName: item.name,
+        qty: qty + ' ' + item.unit,
+        total: totalPurchase,
         payment
       });
 
       sincronizarNubeYRespaldo();
-      showToast('Compra registrada: +' + qty + ' ' + inv.unit + ' de ' + inv.name, 'green');
       renderAll();
+      showToast('Compra registrada: +' + qty + ' ' + item.unit + ' de ' + item.name, 'green');
     }
 
     function renderPurchases() {
@@ -3294,100 +4108,148 @@
           '<td class="p-3 font-mono text-slate-400">' + p.time + '</td>' +
           '<td class="p-3 font-bold text-white">' + p.supplier + '</td>' +
           '<td class="p-3 text-slate-200">' + p.itemName + '</td>' +
-          '<td class="p-3 font-mono font-bold text-sp-gold">' + p.qty + '</td>' +
-          '<td class="p-3 font-mono font-bold text-white">' + formatMoney(p.total) + '</td>' +
-          '<td class="p-3 uppercase text-[10px] font-extrabold ' + (p.payment === 'caja' ? 'text-rose-400' : 'text-blue-400') + '">' + p.payment + '</td>' +
+          '<td class="p-3 font-mono">' + p.qty + '</td>' +
+          '<td class="p-3 font-mono font-bold text-sp-gold">' + formatMoney(p.total) + '</td>' +
+          '<td class="p-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold ' + (p.payment === 'caja' ? 'bg-amber-900/70 text-amber-200' : 'bg-sky-900/70 text-sky-200') + '">' + (p.payment === 'caja' ? 'Efectivo Caja' : 'Transferencia') + '</span></td>' +
         '</tr>'
       ).join('');
     }
 
-    function openMermaModal() {
-      openAuthPinModal(
-        'Ingresa la clave de supervisor o Admin para registrar una Merma o Cortesía.',
-        () => {
-          syncAllSelects();
-          const qtyInput = document.getElementById('merma-qty-input');
-          if (qtyInput) qtyInput.value = '1';
-          document.getElementById('merma-modal').classList.remove('hidden');
-        }
-      );
-    }
-
-    function closeMermaModal() {
-      document.getElementById('merma-modal').classList.add('hidden');
-    }
-
-    function confirmMerma() {
-      const itemId = document.getElementById('merma-item-select').value;
-      const qty = Math.max(1, Number(document.getElementById('merma-qty-input').value) || 0);
-      const inv = inventory.find(i => i.id === itemId);
-      if (!inv) return;
-
-      const deducted = Math.min(inv.stock, qty);
-      inv.stock -= deducted;
-      totalMermaCost += deducted * inv.cost;
-
-      closeMermaModal();
-      sincronizarNubeYRespaldo();
-      showToast('Merma registrada: -' + deducted + ' ' + inv.unit + ' de ' + inv.name, 'red');
-      renderAll();
-    }
-
     function renderReports() {
-      const initialFund = 2000;
-      const totalSales = salesLog.reduce((a, b) => a + b.total, 0);
-      const totalCogs = salesLog.reduce((a, b) => a + b.cogs, 0) + totalMermaCost;
-      const cashSales = salesLog.filter(s => s.method === 'Efectivo').reduce((a, b) => a + b.total, 0);
-      const electronicSales = salesLog.filter(s => s.method !== 'Efectivo').reduce((a, b) => a + b.total, 0);
-      const billiardIncome = salesLog.reduce((a, b) => a + b.billiardPart, 0);
-      const cashPurchases = purchasesLog.filter(p => p.payment === 'caja').reduce((a, b) => a + b.total, 0);
+      let totalSales = 0, cashIn = 0, electronicIn = 0, billiardIn = 0, totalCogs = 0, closedBilliardSec = 0;
+      salesLog.forEach(s => {
+        totalSales += s.total;
+        if (s.method === 'Efectivo') cashIn += s.total;
+        else electronicIn += s.total;
+        billiardIn += s.billiardPart || 0;
+        closedBilliardSec += Number(s.billiardSec) || 0;
+        totalCogs += s.cogs || 0;
+      });
+
+      let activeBilliardSec = 0;
+      let activeBilliardCost = 0;
+      const billiardRowsHtml = tables.filter(t => t.zone === 'billiard').map(t => {
+        const fin = getTableFinancials(t);
+        activeBilliardSec += fin.totalBilliardSec;
+        activeBilliardCost += fin.billiardCost;
+        return (
+          '<tr>' +
+            '<td class="p-2.5 font-bold text-white">' + t.name + '</td>' +
+            '<td class="p-2.5 font-mono text-emerald-400">' + formatTime(fin.totalBilliardSec) + '</td>' +
+            '<td class="p-2.5 font-mono font-bold text-sp-gold">' + formatMoney(fin.billiardCost) + '</td>' +
+            '<td class="p-2.5 text-slate-300">' + (t.running ? 'En juego' : (fin.totalBilliardSec > 0 ? 'Pausada / Pendiente' : 'Libre')) + '</td>' +
+          '</tr>'
+        );
+      }).join('');
+
+      const totalBilliardSecAll = closedBilliardSec + activeBilliardSec;
+      const totalBilliardRevenueAll = billiardIn + activeBilliardCost;
+
+      const cashOut = purchasesLog.filter(p => p.payment === 'caja').reduce((a, b) => a + b.total, 0);
+      const totalCogsWithMerma = totalCogs + totalMermaCost;
+      const grossProfit = totalSales - totalCogsWithMerma;
+      const expectedCash = 2000 + cashIn - cashOut;
 
       document.getElementById('rep-total-sales').textContent = formatMoney(totalSales);
-      document.getElementById('rep-total-cogs').textContent = formatMoney(totalCogs);
-      document.getElementById('rep-gross-profit').textContent = formatMoney(totalSales - totalCogs);
-      document.getElementById('rep-cash-in').textContent = formatMoney(cashSales);
-      document.getElementById('rep-electronic-in').textContent = formatMoney(electronicSales);
-      document.getElementById('rep-billiard-in').textContent = formatMoney(billiardIncome);
-      document.getElementById('rep-cash-out').textContent = '-' + formatMoney(cashPurchases);
-      document.getElementById('rep-expected-cash').textContent = formatMoney(initialFund + cashSales - cashPurchases);
+      const billHoursEl = document.getElementById('rep-billiard-hours-total');
+      if (billHoursEl) billHoursEl.textContent = formatTime(totalBilliardSecAll);
+      document.getElementById('rep-billiard-in').textContent = formatMoney(totalBilliardRevenueAll);
+      document.getElementById('rep-total-cogs').textContent = formatMoney(totalCogsWithMerma);
+      document.getElementById('rep-gross-profit').textContent = formatMoney(grossProfit);
+      document.getElementById('rep-expected-cash').textContent = formatMoney(expectedCash);
+      document.getElementById('rep-cash-in').textContent = formatMoney(cashIn);
+      document.getElementById('rep-electronic-in').textContent = formatMoney(electronicIn);
+      document.getElementById('rep-cash-out').textContent = '-' + formatMoney(cashOut);
+
+      const waitersMap = {};
+      salesLog.forEach(s => {
+        const wName = s.waiter || s.employee || 'Supervisor Principal';
+        if (!waitersMap[wName]) {
+          waitersMap[wName] = { waiter: wName, tickets: 0, food: 0, billiardSec: 0, billiardAmt: 0, total: 0 };
+        }
+        waitersMap[wName].tickets += 1;
+        waitersMap[wName].food += Number(s.foodPart) || 0;
+        waitersMap[wName].billiardSec += Number(s.billiardSec) || 0;
+        waitersMap[wName].billiardAmt += Number(s.billiardPart) || 0;
+        waitersMap[wName].total += Number(s.total) || 0;
+      });
+
+      tables.forEach(t => {
+        if (!isTableBusy(t)) return;
+        const fin = getTableFinancials(t);
+        const wName = t.waiterName || (currentUser ? currentUser.name : 'Supervisor Principal');
+        if (!waitersMap[wName]) {
+          waitersMap[wName] = { waiter: wName, tickets: 0, food: 0, billiardSec: 0, billiardAmt: 0, total: 0 };
+        }
+        waitersMap[wName].food += fin.foodSubtotal;
+        waitersMap[wName].billiardSec += fin.totalBilliardSec;
+        waitersMap[wName].billiardAmt += fin.billiardCost;
+        waitersMap[wName].total += fin.grandTotal;
+      });
+
+      const waitersTbody = document.getElementById('reports-waiters-tbody');
+      if (waitersTbody) {
+        const wList = Object.values(waitersMap);
+        waitersTbody.innerHTML = wList.length === 0
+          ? '<tr><td colspan="6" class="p-3 text-center text-slate-400">Sin ventas registradas aún en este turno.</td></tr>'
+          : wList.map(w =>
+              '<tr>' +
+                '<td class="p-2.5 font-bold text-white">' + w.waiter + '</td>' +
+                '<td class="p-2.5 font-mono">' + w.tickets + '</td>' +
+                '<td class="p-2.5 font-mono text-slate-200">' + formatMoney(w.food) + '</td>' +
+                '<td class="p-2.5 font-mono text-emerald-400">' + formatTime(w.billiardSec) + '</td>' +
+                '<td class="p-2.5 font-mono text-sp-gold">' + formatMoney(w.billiardAmt) + '</td>' +
+                '<td class="p-2.5 font-mono font-extrabold text-emerald-400">' + formatMoney(w.total) + '</td>' +
+              '</tr>'
+            ).join('');
+      }
+
+      const repBillTbody = document.getElementById('reports-billiard-tbody');
+      if (repBillTbody) {
+        repBillTbody.innerHTML = billiardRowsHtml;
+      }
 
       const tbody = document.getElementById('reports-tickets-tbody');
-      if (salesLog.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="5" class="p-4 text-center text-slate-500">Aún no se han cobrado cuentas en este turno.</td></tr>';
-      } else {
-        tbody.innerHTML = salesLog.map(s =>
-          '<tr>' +
-            '<td class="p-2.5 font-mono text-slate-400">' + s.folio + '</td>' +
-            '<td class="p-2.5 font-bold text-white">' + s.table + '</td>' +
-            '<td class="p-2.5 text-slate-300">' + s.method + '</td>' +
-            '<td class="p-2.5 font-mono font-bold text-emerald-400">' + formatMoney(s.total) + '</td>' +
-            '<td class="p-2.5 font-mono font-bold text-sp-gold">' + formatMoney(s.profit) + '</td>' +
-          '</tr>'
-        ).join('');
+      if (tbody) {
+        tbody.innerHTML = salesLog.length === 0
+          ? '<tr><td colspan="5" class="p-4 text-center text-slate-400">Aún no se ha cobrado ninguna cuenta en este turno.</td></tr>'
+          : salesLog.map(s =>
+              '<tr>' +
+                '<td class="p-2.5 font-mono font-bold text-sp-gold">' + s.folio + '</td>' +
+                '<td class="p-2.5 font-bold text-white">' + s.table + '</td>' +
+                '<td class="p-2.5 text-slate-300">' + (s.waiter || s.employee || '-') + '</td>' +
+                '<td class="p-2.5">' + s.method + '</td>' +
+                '<td class="p-2.5 font-mono font-extrabold text-emerald-400">' + formatMoney(s.total) + '</td>' +
+              '</tr>'
+            ).join('');
       }
     }
 
     function printShiftZReport() {
       const totalSales = salesLog.reduce((a, b) => a + b.total, 0);
-      const cashSales = salesLog.filter(s => s.method === 'Efectivo').reduce((a, b) => a + b.total, 0);
-      const cashPurchases = purchasesLog.filter(p => p.payment === 'caja').reduce((a, b) => a + b.total, 0);
+      const cashIn = salesLog.filter(s => s.method === 'Efectivo').reduce((a, b) => a + b.total, 0);
+      const cashOut = purchasesLog.filter(p => p.payment === 'caja').reduce((a, b) => a + b.total, 0);
+      const expectedCash = 2000 + cashIn - cashOut;
+
       document.getElementById('print-ticket-area').innerHTML =
-        '<div class="text-center border-b border-dashed border-black pb-2 mb-2">' +
-          '<p class="font-extrabold text-sm">CORTE DE CAJA Z</p>' +
-          '<p class="font-bold">SPORT PLANET DELICIAS</p>' +
-          '<p class="text-[10px]">' + new Date().toLocaleString('es-MX') + '</p>' +
+        '<div style="text-align:center;border-bottom:1px dashed #000;padding-bottom:6px;margin-bottom:6px;">' +
+          '<p style="font-weight:800;font-size:13px;margin:0;">CORTE DE CAJA Z</p>' +
+          '<p style="font-size:10px;margin:2px 0;">SPORT PLANET DELICIAS</p>' +
+          '<p style="font-size:10px;margin:2px 0;">' + new Date().toLocaleString('es-MX') + '</p>' +
         '</div>' +
-        '<div class="space-y-1 text-xs">' +
-          '<div class="flex justify-between"><span>Fondo Inicial:</span><span>$2,000.00</span></div>' +
-          '<div class="flex justify-between"><span>Ventas Totales:</span><span>' + formatMoney(totalSales) + '</span></div>' +
-          '<div class="flex justify-between"><span>Ventas Efectivo:</span><span>' + formatMoney(cashSales) + '</span></div>' +
-          '<div class="flex justify-between"><span>Compras de Caja:</span><span>-' + formatMoney(cashPurchases) + '</span></div>' +
-          '<div class="flex justify-between font-bold border-t border-black pt-1"><span>EFECTIVO EN CAJA:</span><span>' + formatMoney(2000 + cashSales - cashPurchases) + '</span></div>' +
+        '<div style="font-size:11px;line-height:1.5;">' +
+          '<div style="display:flex;justify-content:space-between;"><span>Venta Total:</span><strong>' + totalSales.toFixed(2) + '</strong></div>' +
+          '<div style="display:flex;justify-content:space-between;"><span>Ingresos Efectivo:</span><strong>' + cashIn.toFixed(2) + '</strong></div>' +
+          '<div style="display:flex;justify-content:space-between;"><span>Compras Efectivo:</span><strong>-' + cashOut.toFixed(2) + '</strong></div>' +
+          '<div style="display:flex;justify-content:space-between;border-top:1px dashed #000;padding-top:4px;margin-top:4px;font-size:12px;">' +
+            '<span>EFECTIVO EN CAJA:</span><strong>' + expectedCash.toFixed(2) + '</strong>' +
+          '</div>' +
         '</div>';
       printActiveTicket('Caja');
     }
 
-    function showConfigModalNow() {
+    function openConfigModal() {
+      if (!enforceRoleAccess('configuracion')) return;
       document.getElementById('cfg-rate-input').value = billiardConfig.hourlyRate;
       document.getElementById('cfg-mode-select').value = billiardConfig.mode;
       document.getElementById('cfg-printer-caja').value = billiardConfig.printers?.Caja || '';
@@ -3396,19 +4258,12 @@
       document.getElementById('config-modal').classList.remove('hidden');
     }
 
-    function openConfigModal() {
-      openAuthPinModal(
-        'Ingresa la clave de supervisor o Admin para modificar Tarifas e Impresoras.',
-        showConfigModalNow
-      );
-    }
-
     function closeConfigModal() {
       document.getElementById('config-modal').classList.add('hidden');
     }
 
     function saveBilliardConfig() {
-      billiardConfig.hourlyRate = Math.max(0, Number(document.getElementById('cfg-rate-input').value) || 120);
+      billiardConfig.hourlyRate = Math.max(0, Number(document.getElementById('cfg-rate-input').value) || 0);
       billiardConfig.mode = document.getElementById('cfg-mode-select').value;
       billiardConfig.printers = {
         Caja: document.getElementById('cfg-printer-caja').value.trim(),
@@ -3418,15 +4273,275 @@
       closeConfigModal();
       sincronizarNubeYRespaldo();
       renderAll();
-      showToast('Configuración guardada (Tarifa: $' + billiardConfig.hourlyRate + '/h)', 'gold');
+      showToast('Configuración guardada: $' + billiardConfig.hourlyRate + '/h', 'green');
+    }
+
+    function getDefaultUsers() {
+      return [
+        { id: 'USR-1', name: 'Supervisor Principal', role: 'Admin', pass: '1234', active: true },
+        { id: 'USR-2', name: 'Caja Mostrador', role: 'Cajero', pass: '2222', active: true },
+        { id: 'USR-3', name: 'Mesero Turno 1', role: 'Mesero', pass: '3333', active: true }
+      ];
+    }
+
+    function loadSystemUsers() {
+      try {
+        const raw = localStorage.getItem(USERS_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            systemUsers = parsed;
+          }
+        }
+      } catch (e) {
+        console.warn('No se pudieron leer usuarios guardados:', e);
+      }
+
+      if (!Array.isArray(systemUsers) || systemUsers.length === 0) {
+        systemUsers = getDefaultUsers();
+        saveSystemUsers();
+      }
+
+      if (!currentUser || !systemUsers.some(u => u.id === currentUser.id && u.active)) {
+        currentUser = systemUsers.find(u => u.active) || systemUsers[0];
+      }
+      updateActiveUserBadge();
+      applyRoleRestrictionsToUI();
+   
+    }
+
+    function saveSystemUsers() {
+      try {
+        localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(systemUsers));
+      } catch (e) {
+        console.warn('No se pudieron guardar usuarios:', e);
+      }
+    }
+
+    function updateActiveUserBadge() {
+      const badge = document.getElementById('active-user-badge');
+      if (!badge) return;
+      if (!currentUser) {
+        badge.textContent = 'Usuario: Sin sesión';
+        return;
+      }
+      badge.textContent = 'Usuario: ' + currentUser.name + ' • ' + currentUser.role;
+    }
+
+    function openLoginModal() {
+      const sel = document.getElementById('login-user-select');
+      const passInput = document.getElementById('login-user-pass');
+      const errEl = document.getElementById('login-error-msg');
+      if (!sel) return;
+
+      const activeUsers = systemUsers.filter(u => u.active);
+      sel.innerHTML = activeUsers.map(u =>
+        '<option value="' + u.id + '">' + u.name + ' (' + u.role + ')</option>'
+      ).join('');
+
+      if (currentUser && activeUsers.some(u => u.id === currentUser.id)) {
+        sel.value = currentUser.id;
+      }
+      if (passInput) passInput.value = '';
+      if (errEl) {
+        errEl.textContent = '';
+        errEl.classList.add('hidden');
+      }
+
+      document.getElementById('login-modal').classList.remove('hidden');
+      setTimeout(() => passInput && passInput.focus(), 50);
+    }
+
+    function closeLoginModal() {
+      document.getElementById('login-modal').classList.add('hidden');
+    }
+
+    function submitUserLogin(event) {
+      if (event) event.preventDefault();
+      const userId = document.getElementById('login-user-select')?.value;
+      const enteredPass = (document.getElementById('login-user-pass')?.value || '').trim();
+      const errEl = document.getElementById('login-error-msg');
+
+      const found = systemUsers.find(u => u.id === userId && u.active);
+      if (!found || String(found.pass) !== enteredPass) {
+        if (errEl) {
+          errEl.textContent = 'Usuario o contraseña incorrectos.';
+          errEl.classList.remove('hidden');
+        }
+        return;
+      }
+
+      currentUser = found;
+      inventoryUnlocked = false;
+      updateActiveUserBadge();
+      closeLoginModal();
+      document.getElementById('app-shell')?.classList.remove('blur-sm', 'pointer-events-none', 'select-none');
+
+      if (currentUser.role === 'Mesero') {
+        setDeviceMode('mobile');
+        executeSwitchMainView('pos');
+      } else {
+        setDeviceMode('pc');
+        executeSwitchMainView('tables');
+      }
+
+      applyRoleRestrictionsToUI();
+      showToast('Sesión iniciada: ' + currentUser.name + ' (' + currentUser.role + ')', 'green');
+    }
+
+    function openUsersModal() {
+      if (!enforceRoleAccess('usuarios')) return;
+      if (!isCurrentUserAdmin()) {
+        openAuthPinModal(
+          'Ingresa la contraseña de Admin para administrar Usuarios y Contraseñas.',
+          () => executeOpenUsersModal()
+        );
+        return;
+      }
+      executeOpenUsersModal();
+    }
+
+    function executeOpenUsersModal() {
+      editingUserId = null;
+      const nameInput = document.getElementById('new-user-name');
+      const roleSelect = document.getElementById('new-user-role');
+      const passInput = document.getElementById('new-user-pass');
+      if (nameInput) nameInput.value = '';
+      if (roleSelect) roleSelect.value = 'Mesero';
+      if (passInput) passInput.value = '';
+      renderUsersList();
+      document.getElementById('users-modal').classList.remove('hidden');
+    }
+
+    function closeUsersModal() {
+      editingUserId = null;
+      document.getElementById('users-modal').classList.add('hidden');
+    }
+
+    function renderUsersList() {
+      const container = document.getElementById('users-list-container');
+      if (!container) return;
+
+      container.innerHTML = systemUsers.map(u => {
+        const isCurrent = currentUser && currentUser.id === u.id;
+        const statusBadge = u.active
+          ? '<span class="px-2 py-0.5 rounded bg-emerald-900/80 text-emerald-300 font-bold text-[10px]">ACTIVO</span>'
+          : '<span class="px-2 py-0.5 rounded bg-rose-900/80 text-rose-200 font-bold text-[10px]">SUSPENDIDO</span>';
+
+        return (
+          '<div class="bg-sp-dark border ' + (isCurrent ? 'border-sp-gold' : 'border-sp-border') + ' rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">' +
+            '<div class="min-w-0">' +
+              '<div class="flex items-center gap-2 flex-wrap">' +
+                '<span class="font-bold text-white text-sm">' + u.name + '</span>' +
+                '<span class="px-2 py-0.5 rounded bg-sp-card text-sp-gold font-bold text-[10px]">' + u.role + '</span>' +
+                statusBadge +
+              '</div>' +
+              '<div class="font-mono text-[11px] text-slate-400 mt-0.5">Contraseña: <strong class="text-slate-200">' + u.pass + '</strong></div>' +
+            '</div>' +
+            '<div class="flex items-center gap-1.5 flex-wrap">' +
+              '<button type="button" onclick="editSystemUser(\'' + u.id + '\')" class="sr-btn px-2.5 py-1 rounded-lg bg-sky-700 hover:bg-sky-600 text-white font-bold text-[11px]">Editar</button>' +
+              '<button type="button" onclick="toggleSystemUserActive(\'' + u.id + '\')" class="sr-btn px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-500 text-sp-dark font-extrabold text-[11px]">' + (u.active ? 'Suspender' : 'Activar') + '</button>' +
+              '<button type="button" onclick="deleteSystemUser(\'' + u.id + '\')" class="sr-btn px-2.5 py-1 rounded-lg bg-sp-red hover:bg-red-600 text-white font-bold text-[11px]">Eliminar</button>' +
+            '</div>' +
+          '</div>'
+        );
+      }).join('');
+    }
+
+    function createSystemUser() {
+      const nameInput = document.getElementById('new-user-name');
+      const roleSelect = document.getElementById('new-user-role');
+      const passInput = document.getElementById('new-user-pass');
+
+      const name = (nameInput?.value || '').trim();
+      const role = roleSelect?.value || 'Mesero';
+      const pass = (passInput?.value || '').trim();
+
+      if (!name || !pass) {
+        showToast('Escribe nombre y contraseña para el usuario', 'red');
+        return;
+      }
+
+      if (editingUserId) {
+        const target = systemUsers.find(u => u.id === editingUserId);
+        if (target) {
+          target.name = name;
+          target.role = role;
+          target.pass = pass;
+          if (currentUser && currentUser.id === target.id) {
+            currentUser = target;
+            updateActiveUserBadge();
+          }
+          showToast('Usuario actualizado: ' + name, 'green');
+        }
+        editingUserId = null;
+      } else {
+        const newUser = {
+          id: 'USR-' + Date.now().toString().slice(-5),
+          name,
+          role,
+          pass,
+          active: true
+        };
+        systemUsers.push(newUser);
+        showToast('Usuario creado: ' + name + ' (' + role + ')', 'green');
+      }
+
+      saveSystemUsers();
+      if (nameInput) nameInput.value = '';
+      if (passInput) passInput.value = '';
+      renderUsersList();
+    }
+
+    function editSystemUser(userId) {
+      const target = systemUsers.find(u => u.id === userId);
+      if (!target) return;
+      editingUserId = target.id;
+      document.getElementById('new-user-name').value = target.name;
+      document.getElementById('new-user-role').value = target.role;
+      document.getElementById('new-user-pass').value = target.pass;
+    }
+
+    function toggleSystemUserActive(userId) {
+      const target = systemUsers.find(u => u.id === userId);
+      if (!target) return;
+      const activeCount = systemUsers.filter(u => u.active).length;
+      if (target.active && activeCount <= 1) {
+        showToast('Debe existir al menos un usuario activo en el sistema', 'red');
+        return;
+      }
+      target.active = !target.active;
+      if (!target.active && currentUser && currentUser.id === target.id) {
+        currentUser = systemUsers.find(u => u.active) || null;
+        updateActiveUserBadge();
+      }
+      saveSystemUsers();
+      renderUsersList();
+      showToast(target.name + (target.active ? ' activado' : ' suspendido'), 'gold');
+    }
+
+    function deleteSystemUser(userId) {
+      if (systemUsers.length <= 1) {
+        showToast('No puedes eliminar el último usuario del sistema', 'red');
+        return;
+      }
+      const idx = systemUsers.findIndex(u => u.id === userId);
+      if (idx === -1) return;
+      const removed = systemUsers[idx];
+      systemUsers.splice(idx, 1);
+      if (currentUser && currentUser.id === removed.id) {
+        currentUser = systemUsers.find(u => u.active) || systemUsers[0];
+        updateActiveUserBadge();
+      }
+      saveSystemUsers();
+      renderUsersList();
+      showToast('Usuario "' + removed.name + '" eliminado', 'gold');
     }
 
     function renderAll() {
-      syncAllSelects();
       renderTablesMap();
-      renderPosProductsGrid();
       renderPosTicket();
-      renderOrderPopupModal();
+      renderPosProductsGrid();
       renderInventory();
       renderInventariosModule();
       renderPurchases();
@@ -3435,291 +4550,48 @@
     }
 
     setInterval(() => {
-      const clockEl = document.getElementById('live-clock');
-      if (clockEl) clockEl.textContent = new Date().toLocaleTimeString('es-MX', { hour12: false });
+      const now = new Date();
+      document.getElementById('live-clock').textContent = now.toLocaleTimeString('es-MX', { hour12: false });
 
-      let anyRunning = false;
+      let anyBilliardTicked = false;
       tables.forEach(t => {
-        if (t.running) {
-          t.elapsedSec++;
-          anyRunning = true;
-          const timerEl = document.getElementById('map-timer-' + t.id);
-          const totalEl = document.getElementById('map-total-' + t.id);
-          if (timerEl) timerEl.textContent = formatTime(t.elapsedSec);
-          if (totalEl) totalEl.textContent = formatMoney(getTableFinancials(t).grandTotal);
+        if (t.zone === 'billiard' && t.running) {
+          t.elapsedSec += 1;
+          anyBilliardTicked = true;
+          const mapTimer = document.getElementById('map-timer-' + t.id);
+          const mapTotal = document.getElementById('map-total-' + t.id);
+          if (mapTimer) mapTimer.textContent = formatTime(t.elapsedSec);
+          if (mapTotal) mapTotal.textContent = formatMoney(getTableFinancials(t).grandTotal);
+
+          if (selectedTableId === t.id) {
+            const posClock = document.getElementById('pos-billiard-clock');
+            if (posClock) posClock.textContent = formatTime(t.elapsedSec);
+            const fin = getTableFinancials(t);
+            document.getElementById('sr-billiard-time-lbl').textContent = formatTime(fin.totalBilliardSec);
+            document.getElementById('sr-billiard-cost').textContent = formatMoney(fin.billiardCost);
+            document.getElementById('sr-discount-amt').textContent = '-' + formatMoney(fin.discountAmt);
+            document.getElementById('sr-grand-total').textContent = formatMoney(fin.grandTotal);
+          }
         }
       });
 
-      if (anyRunning) {
-        const activeT = tables.find(x => x.id === selectedTableId);
-        if (activeT && activeT.zone === 'billiard') {
-          renderPosTicket();
-          renderOrderPopupModal();
-        }
+      if (anyBilliardTicked) {
+        guardarCopiaEnPC();
       }
     }, 1000);
 
-    function getDefaultSystemUsers() {
-      return [
-        { id: 'USR-1', name: 'Supervisor Principal', role: 'Admin', pass: '1234', active: true },
-        { id: 'USR-2', name: 'Caja 1', role: 'Cajero', pass: '160', active: true },
-        { id: 'USR-3', name: 'Mesero Salón', role: 'Mesero', pass: '150', active: true }
-      ];
-    }
-
-    function loadSystemUsersFromStorage() {
-      try {
-        const raw = localStorage.getItem(USERS_STORAGE_KEY);
-        const parsed = raw ? JSON.parse(raw) : null;
-        systemUsers = Array.isArray(parsed) && parsed.length > 0 ? parsed : getDefaultSystemUsers();
-      } catch (e) {
-        systemUsers = getDefaultSystemUsers();
-      }
-    }
-
-    function saveSystemUsersToStorage() {
-      try {
-        localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(systemUsers));
-      } catch (e) {
-        console.warn('No se pudieron guardar los usuarios:', e);
-      }
-      sincronizarNubeYRespaldo();
-    }
-
-    function populateLoginUserSelect() {
-      const select = document.getElementById('login-user-select');
-      if (!select) return;
-      const activeUsers = systemUsers.filter(u => u.active);
-      select.innerHTML = activeUsers.map(u => `<option value="${u.id}">${u.name} (${u.role})</option>`).join('');
-      if (currentUser && activeUsers.some(u => u.id === currentUser.id)) {
-        select.value = currentUser.id;
-      }
-    }
-
-    function openLoginModal() {
-      populateLoginUserSelect();
-      const passInput = document.getElementById('login-user-pass');
-      const errorMsg = document.getElementById('login-error-msg');
-      if (passInput) passInput.value = '';
-      if (errorMsg) {
-        errorMsg.textContent = '';
-        errorMsg.classList.add('hidden');
-      }
-      document.getElementById('login-modal')?.classList.remove('hidden');
-      setTimeout(() => passInput?.focus(), 50);
-    }
-
-    function closeLoginModal() {
-      document.getElementById('login-modal')?.classList.add('hidden');
-    }
-
-    function submitUserLogin(event) {
-      if (event) event.preventDefault();
-      const select = document.getElementById('login-user-select');
-      const passInput = document.getElementById('login-user-pass');
-      const errorMsg = document.getElementById('login-error-msg');
-      const userId = select ? select.value : '';
-      const pass = passInput ? passInput.value.trim() : '';
-
-      const found = systemUsers.find(u => u.id === userId && u.active);
-      if (!found || String(found.pass) !== pass) {
-        if (errorMsg) {
-          errorMsg.textContent = 'Usuario o contraseña incorrectos.';
-          errorMsg.classList.remove('hidden');
-        }
-        showToast('Usuario o contraseña incorrectos', 'red');
-        return;
-      }
-
-      if (errorMsg) {
-        errorMsg.textContent = '';
-        errorMsg.classList.add('hidden');
-      }
-
-      currentUser = found;
-      inventoryUnlocked = false;
-      updateActiveUserHeader();
-      closeLoginModal();
-
-      if (getCurrentRole() === 'Mesero') {
-        const posEl = document.getElementById('view-pos');
-        const tablesEl = document.getElementById('view-tables');
-        const onAllowed = (posEl && !posEl.classList.contains('hidden')) || (tablesEl && !tablesEl.classList.contains('hidden'));
-        if (!onAllowed) {
-          executeSwitchMainView('pos');
-        } else {
-          applyRoleRestrictionsToUI();
-        }
-      } else {
-        applyRoleRestrictionsToUI();
-      }
-
-      showToast(`Bienvenido, ${found.name} (${found.role})`, 'green');
-    }
-
-    function updateActiveUserHeader() {
-      const badge = document.getElementById('active-user-badge');
-      if (!badge) return;
-      badge.textContent = currentUser ? `Usuario: ${currentUser.name} • ${currentUser.role}` : 'Usuario: Sin sesión';
-    }
-
-    function openUsersModal() {
-      if (!enforceRoleAccess('usuarios')) return;
-      const showModal = () => {
-        editingUserId = null;
-        const modal = document.getElementById('users-modal');
-        if (!modal) return;
-        document.getElementById('new-user-name').value = '';
-        document.getElementById('new-user-role').value = 'Mesero';
-        document.getElementById('new-user-pass').value = '';
-        renderUsersList();
-        modal.classList.remove('hidden');
-        setTimeout(() => document.getElementById('new-user-name')?.focus(), 50);
-      };
-
-      openAuthPinModal(
-        'Ingresa la clave de supervisor o Admin para administrar usuarios y contraseñas.',
-        showModal
-      );
-    }
-
-    function closeUsersModal() {
-      editingUserId = null;
-      document.getElementById('users-modal')?.classList.add('hidden');
-    }
-
-    function startEditSystemUser(userId) {
-      const u = systemUsers.find(x => x.id === userId);
-      if (!u) return;
-      editingUserId = u.id;
-      document.getElementById('new-user-name').value = u.name;
-      document.getElementById('new-user-role').value = u.role;
-      document.getElementById('new-user-pass').value = String(u.pass);
-      document.getElementById('new-user-name')?.focus();
-    }
-
-    function createSystemUser() {
-      const nameEl = document.getElementById('new-user-name');
-      const roleEl = document.getElementById('new-user-role');
-      const passEl = document.getElementById('new-user-pass');
-      const name = (nameEl?.value || '').trim();
-      const role = roleEl?.value || 'Mesero';
-      const pass = (passEl?.value || '').trim();
-
-      if (!name || pass.length < 3) {
-        showToast('Escribe nombre y contraseña de al menos 3 caracteres', 'red');
-        return;
-      }
-
-      if (editingUserId) {
-        const u = systemUsers.find(x => x.id === editingUserId);
-        if (u) {
-          u.name = name;
-          u.role = role;
-          u.pass = pass;
-          if (currentUser && currentUser.id === u.id) currentUser = u;
-        }
-        editingUserId = null;
-        showToast('Usuario actualizado', 'green');
-      } else {
-        systemUsers.push({ id: 'USR-' + Date.now().toString().slice(-4), name, role, pass, active: true });
-        showToast('Usuario guardado', 'green');
-      }
-
-      saveSystemUsersToStorage();
-      if (nameEl) nameEl.value = '';
-      if (passEl) passEl.value = '';
-      renderUsersList();
-      populateLoginUserSelect();
-      updateActiveUserHeader();
-    }
-
-    function toggleUserActive(userId) {
-      const u = systemUsers.find(x => x.id === userId);
-      if (!u) return;
-      const activeCount = systemUsers.filter(x => x.active).length;
-      if (u.active && activeCount <= 1) {
-        showToast('Debe quedar al menos un usuario activo', 'red');
-        return;
-      }
-      u.active = !u.active;
-      saveSystemUsersToStorage();
-      renderUsersList();
-      populateLoginUserSelect();
-    }
-
-    function deleteSystemUser(userId) {
-      if (systemUsers.length <= 1) {
-        showToast('Debe quedar al menos un usuario registrado', 'red');
-        return;
-      }
-      systemUsers = systemUsers.filter(x => x.id !== userId);
-      saveSystemUsersToStorage();
-      renderUsersList();
-      populateLoginUserSelect();
-      showToast('Usuario eliminado', 'gold');
-    }
-
-    function renderUsersList() {
-      const container = document.getElementById('users-list-container');
-      if (!container) return;
-
-      if (!Array.isArray(systemUsers) || systemUsers.length === 0) {
-        container.innerHTML = '<div class="text-xs text-slate-400 py-2">No hay usuarios registrados.</div>';
-        return;
-      }
-
-      const roleColors = {
-        Admin: 'bg-amber-500/20 text-sp-gold border-amber-500/40',
-        Cajero: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40',
-        Mesero: 'bg-sky-500/20 text-sky-300 border-sky-500/40'
-      };
-
-      container.innerHTML = systemUsers.map(u => {
-        const badgeClass = roleColors[u.role] || 'bg-slate-800 text-slate-200 border-slate-600';
-        const statusText = u.active ? 'Activo' : 'Suspendido';
-        return (
-          '<div class="bg-sp-dark border border-sp-border rounded-xl px-3 py-2.5 flex items-center justify-between gap-2">' +
-            '<div class="min-w-0">' +
-              '<div class="flex items-center gap-2 flex-wrap">' +
-                '<span class="font-bold text-white text-sm">' + u.name + '</span>' +
-                '<span class="px-2 py-0.5 rounded-full border text-[10px] font-extrabold uppercase ' + badgeClass + '">' + u.role + '</span>' +
-                '<span class="text-[10px] ' + (u.active ? 'text-emerald-400' : 'text-rose-400') + ' font-bold">• ' + statusText + '</span>' +
-              '</div>' +
-              '<div class="text-[11px] text-slate-400 font-mono mt-0.5">Contraseña: •••• (' + String(u.pass || '').length + ' dígitos)</div>' +
-            '</div>' +
-            '<div class="flex items-center gap-1.5 shrink-0">' +
-              '<button type="button" onclick="startEditSystemUser(\'' + u.id + '\')" class="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-500 text-white font-bold text-[11px]">Editar</button>' +
-              '<button type="button" onclick="toggleUserActive(\'' + u.id + '\')" class="px-2.5 py-1 rounded-lg bg-sp-card hover:bg-slate-700 text-white font-bold text-[11px]">' + (u.active ? 'Suspender' : 'Activar') + '</button>' +
-              '<button type="button" onclick="deleteSystemUser(\'' + u.id + '\')" class="px-2.5 py-1 rounded-lg bg-sp-red hover:bg-red-600 text-white font-bold text-[11px]">Borrar</button>' +
-            '</div>' +
-          '</div>'
-        );
-      }).join('');
-    }
-
-    function initUsersSystem() {
-      loadSystemUsersFromStorage();
-      if (!Array.isArray(systemUsers) || systemUsers.length === 0) {
-        systemUsers = getDefaultSystemUsers();
-        saveSystemUsersToStorage();
-      }
-      if (!currentUser) {
-        currentUser = systemUsers.find(u => u.active) || systemUsers[0];
-      }
-      renderUsersList();
-      populateLoginUserSelect();
-      updateActiveUserHeader();
-      applyRoleRestrictionsToUI();
-      openLoginModal();
-    }
-
-    window.addEventListener('DOMContentLoaded', async () => {
+   (async function arrancarSistema() {
+      loadSystemUsers();
       await cargarCopiaDesdePC();
-      inicializarFirebaseYRespaldos();
+      syncAllSelects();
       renderAll();
-      initUsersSystem();
-    });
+      inicializarFirebaseYRespaldos();
+
+      // Bloquear interfaz y exigir contraseña al arrancar
+      const shell = document.getElementById('app-shell');
+      if (shell) shell.classList.add('blur-sm', 'pointer-events-none', 'select-none');
+      openLoginModal();
+    })();
   </script>
 </body>
 </html>
